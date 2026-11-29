@@ -28,15 +28,15 @@ fn group(mut n: u64) -> String {
 fn money(r: &Request) -> Result<Output> {
     let raw = Decimal::from_str(r.input.trim())?;
     if raw.abs() > Decimal::from_str("9999999999999999.99")? {
-        bail!("金额最多支持 16 位整数和 2 位小数")
+        bail!("Amounts support up to 16 integer digits and 2 decimal places")
     };
     let rounded = raw.round_dp_with_strategy(2, RoundingStrategy::MidpointAwayFromZero);
     if raw != rounded && r.s("rounding", "exact") == "exact" {
-        bail!("金额超过两位小数，请显式选择 half-up 舍入")
+        bail!("Amount exceeds two decimal places; explicitly choose half-up rounding")
     };
     let cent = (rounded.abs() * Decimal::from(100))
         .to_u64()
-        .ok_or_else(|| anyhow::anyhow!("金额超出范围"))?;
+        .ok_or_else(|| anyhow::anyhow!("Amount is out of range"))?;
     let integer = cent / 100;
     let mut n = integer;
     let mut groups = vec![];
@@ -119,7 +119,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 "tab" => b'\t',
                 "," => b',',
                 ";" => b';',
-                _ => bail!("表格分隔符支持 Tab、逗号或分号"),
+                _ => bail!("Table delimiter must be Tab, comma, or semicolon"),
             };
             let mut reader = csv::ReaderBuilder::new()
                 .delimiter(delimiter)
@@ -136,19 +136,21 @@ pub fn run(r: &Request) -> Result<Output> {
                 })
                 .collect::<std::result::Result<Vec<_>, _>>()?;
             if rows.is_empty() {
-                bail!("表格内容为空")
+                bail!("Table content is empty")
             };
             let columns = rows[0].len();
             let header = if r.b("headers", true) {
                 rows.remove(0)
             } else {
-                (1..=columns).map(|i| format!("列 {i}")).collect()
+                (1..=columns)
+                    .map(|i| crate::i18n::message(&r.locale, &format!("Column {i}")))
+                    .collect()
             };
             let alignment = match r.s("align", "left") {
                 "center" => ":---:",
                 "right" => "---:",
                 "left" => ":---",
-                _ => bail!("未知对齐方式"),
+                _ => bail!("Unknown alignment"),
             };
             let line = |r: Vec<String>| format!("| {} |", r.join(" | "));
             let mut result = vec![line(header), line(vec![alignment.into(); columns])];
@@ -219,8 +221,10 @@ pub fn run(r: &Request) -> Result<Output> {
             };
             Ok(Output {
                 html: Some(format!(
-                    "<h3>处理结果</h3><pre>{}</pre><h3>原文</h3><pre>{}</pre>",
+                    "<h3>{}</h3><pre>{}</pre><h3>{}</h3><pre>{}</pre>",
+                    crate::i18n::message(&r.locale, "Processed result"),
                     esc(&s),
+                    crate::i18n::message(&r.locale, "Original"),
                     esc(&r.input)
                 )),
                 ..Output::text(s)

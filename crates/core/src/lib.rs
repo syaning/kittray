@@ -8,6 +8,7 @@ mod data;
 mod datetime;
 mod encoding;
 mod generators;
+mod i18n;
 mod media;
 mod network;
 mod office;
@@ -16,6 +17,8 @@ mod text;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Request {
+    #[serde(default = "default_locale")]
+    pub locale: String,
     pub tool: String,
     #[serde(default)]
     pub op: String,
@@ -29,6 +32,9 @@ pub struct Request {
     pub bytes: Option<String>,
     #[serde(default)]
     pub now: Option<String>,
+}
+fn default_locale() -> String {
+    "en".into()
 }
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -119,7 +125,7 @@ impl Request {
     pub fn count(&self, default: i64) -> Result<usize> {
         let n = self.n("count", default);
         if !(1..=10000).contains(&n) {
-            bail!("数量必须为 1–10000")
+            bail!("Count must be 1–10000")
         }
         Ok(n as usize)
     }
@@ -132,7 +138,10 @@ pub fn execute(r: Request) -> Response {
         || r.secondary.len() > 64 * 1024 * 1024
         || r.bytes.as_ref().is_some_and(|v| v.len() > 90 * 1024 * 1024)
     {
-        return Response::failure("LIMIT_EXCEEDED", "输入超过 64 MiB 限制");
+        return Response::failure(
+            "LIMIT_EXCEEDED",
+            i18n::message(&r.locale, "Input exceeds the 64 MiB limit"),
+        );
     }
     let result = match r.tool.as_str() {
         "timestamp" | "timezone" | "datecalc" | "cron" => datetime::run(&r),
@@ -146,25 +155,32 @@ pub fn execute(r: Request) -> Response {
         "url" | "jwt" | "ip" | "http-status" | "mime" => network::run(&r),
         "radix" | "storage" | "units" | "color" | "calculator" => convert::run(&r),
         "markdown" | "table" | "chinese" | "money" => office::run(&r),
-        _ => Err(anyhow::anyhow!("未知工具：{}", r.tool)),
+        _ => Err(anyhow::anyhow!("Unknown tool: {}", r.tool)),
     };
     match result {
-        Ok(o) if o.text.len() > 20 * 1024 * 1024 => {
-            Response::failure("LIMIT_EXCEEDED", "输出超过 20 MiB 限制")
-        }
+        Ok(o) if o.text.len() > 20 * 1024 * 1024 => Response::failure(
+            "LIMIT_EXCEEDED",
+            i18n::message(&r.locale, "Output exceeds the 20 MiB limit"),
+        ),
         Ok(o) => Response {
             ok: true,
-            output: Some(o),
+            output: Some(i18n::output(&r.locale, &r.tool, &r.op, o)),
             error: None,
             warnings: if r.tool == "jwt" {
-                vec!["仅解码查看，未验证签名".into()]
+                vec![i18n::message(
+                    &r.locale,
+                    "Decoded for inspection only; signature not verified",
+                )]
             } else if r.tool == "hash" && r.s("algorithm", "sha256") == "md5" {
-                vec!["MD5 仅用于旧系统兼容，不用于安全校验".into()]
+                vec![i18n::message(
+                    &r.locale,
+                    "MD5 is for legacy compatibility, not security verification",
+                )]
             } else {
                 vec![]
             },
         },
-        Err(e) => Response::failure("INVALID_INPUT", e.to_string()),
+        Err(e) => Response::failure("INVALID_INPUT", i18n::message(&r.locale, &e.to_string())),
     }
 }
 pub(crate) fn esc(s: &str) -> String {
@@ -178,7 +194,7 @@ pub(crate) fn op<'a>(r: &'a Request, default: &'a str) -> &'a str {
     }
 }
 pub(crate) fn unsupported(r: &Request) -> anyhow::Error {
-    anyhow::anyhow!("不支持的操作：{} / {}", r.tool, r.op)
+    anyhow::anyhow!("Unsupported operation: {} / {}", r.tool, r.op)
 }
 
 /// Incremental digest state: adapters provide chunks without retaining the file.
@@ -192,7 +208,7 @@ impl DigestState {
     pub fn new(algorithm: &str) -> Result<Self> {
         use sha2::Digest;
         if !["md5", "sha256", "sha512", "all"].contains(&algorithm) {
-            bail!("未知摘要算法")
+            bail!("Unknown digest algorithm")
         };
         Ok(Self {
             algorithm: algorithm.into(),

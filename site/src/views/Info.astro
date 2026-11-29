@@ -1,0 +1,82 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { repository } from "../config";
+import { translator, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+  page: "privacy" | "about";
+}
+const { locale, page } = Astro.props,
+  t = translator(locale);
+const sections = [
+  ["site.privacy.inputsTitle", "site.privacy.inputs"],
+  ["site.privacy.storageTitle", "site.privacy.storage"],
+  ["site.privacy.networkTitle", "site.privacy.network"],
+  ["site.privacy.downloadsTitle", "site.privacy.downloads"],
+  ["site.privacy.analyticsTitle", "site.privacy.analytics"],
+  ["site.privacy.sourceTitle", "site.privacy.source"],
+] as const;
+---
+
+<Layout
+  locale={locale}
+  title={t(`site.${page}.title`)}
+  description={t(`site.${page}.description`)}
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">{t(`site.${page}.tagline`)}</p>
+      <h1>{t(`site.${page}.heading`)}</h1>
+      <p>{t(`site.${page}.intro`)}</p>
+    </header>
+    <article class="prose">
+      {page === "privacy" ? (
+        <>
+          {sections.map(([heading, body]) => (
+            <>
+              <h2>{t(heading)}</h2>
+              <p>{t(body)}</p>
+            </>
+          ))}
+          <p>
+            <a href={repository}>GitHub</a>
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>{t("site.about.nameTitle")}</h2>
+          <p>{t("site.about.name")}</p>
+          <h2>{t("site.about.implementationTitle")}</h2>
+          <p>{t("site.about.implementation")}</p>
+          <h2>{t("site.about.creditsTitle")}</h2>
+          <p>{t("site.about.credits")}</p>
+          <p>
+            {t("site.about.license")}{" "}
+            <code>14e1a691f80548dcc36370847b1a02c0d0b12821</code>.
+          </p>
+          <ul>
+            <li>
+              <a href="https://github.com/arthelokyo/astrowind">
+                {t("site.about.source")}
+              </a>
+            </li>
+            <li>
+              <a href="/licenses/astrowind.txt">{t("site.about.preserved")}</a>
+            </li>
+            <li>
+              <a href={`${repository}/blob/main/THIRD_PARTY_NOTICES.md`}>
+                {t("site.about.notices")}
+              </a>
+            </li>
+          </ul>
+          <h2>{t("site.about.openTitle")}</h2>
+          <p>{t("site.about.open")}</p>
+          <p>
+            <a href="/license.txt">{t("site.footer.license")}</a> ·{" "}
+            <a href={repository}>GitHub</a>
+          </p>
+        </>
+      )}
+    </article>
+  </div>
+</Layout>

@@ -1,0 +1,122 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/Icon.astro";
+import { toolData } from "../data/tools";
+import { translator, sitePath, appHref, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+  toolId: string;
+}
+const { locale, toolId } = Astro.props;
+const t = translator(locale),
+  href = (path: string) => sitePath(locale, path);
+const { tools } = toolData(locale);
+const tool = tools.find((tool) => tool.id === toolId)!;
+const related = tools
+  .filter((item) => item.category === tool.category && item.id !== tool.id)
+  .slice(0, 3);
+---
+
+<Layout locale={locale} title={tool.name} description={tool.description}>
+  <div class="wrap">
+    <header class="page-intro">
+      <nav class="breadcrumbs" aria-label={t("site.detail.breadcrumb")}>
+        <a href={href("/tools/")}>{t("site.nav.tools")}</a>
+        <span>/</span>
+        <a href={href(`/tools/#${tool.category}`)}>{tool.categoryInfo.name}</a>
+      </nav>
+      <p class="eyebrow">{tool.categoryInfo.name}</p>
+      <h1>{tool.name}</h1>
+      <p>{tool.description}</p>
+    </header>
+    <div class="detail-grid">
+      <article class="prose">
+        <h2>{t("site.detail.capabilities")}</h2>
+        <ul class="operation-list">
+          {tool.operations.map((operation) => (
+            <li>{operation.label}</li>
+          ))}
+        </ul>
+        <p>{tool.note}</p>
+        <h2>{t("site.detail.terminal")}</h2>
+        <div class="code-header">
+          <span>kittray CLI</span>
+          <button class="copy-button" data-copy={tool.cli}>
+            {t("site.copy")}
+          </button>
+        </div>
+        <pre class="code-block"><code>{tool.cli}</code></pre>
+        <p>
+          {t("site.detail.describe")} <code>kittray describe {tool.id}</code>
+        </p>
+        <p>
+          <a href={href("/docs/cli/")}>{t("site.detail.guide")}</a>
+        </p>
+        {tool.options.length > 0 && (
+          <>
+            <h2>{t("site.detail.options")}</h2>
+            <p>{t("site.detail.optionsIntro")}</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("site.detail.parameter")}</th>
+                    <th>{t("site.detail.default")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tool.options.map((option) => (
+                    <tr>
+                      <td>
+                        {option.label}
+                        <br />
+                        <code>{option.id}</code>
+                      </td>
+                      <td>
+                        <code>
+                          {typeof option.default === "string"
+                            ? option.default || t("site.detail.empty")
+                            : JSON.stringify(option.default)}
+                        </code>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <h2>{t("site.detail.local")}</h2>
+        <p>{t("site.detail.localIntro")}</p>
+        <p>{t("site.detail.language")}</p>
+      </article>
+      <aside class="detail-panel">
+        <Icon name={tool.categoryInfo.icon} size={30} />
+        <h2>{t("site.detail.ready")}</h2>
+        <p>{t("site.detail.readyIntro")}</p>
+        <Button href={appHref(locale, tool.id)} variant="primary">
+          {t("site.detail.open", {
+            name: locale === "en" ? tool.name.toLowerCase() : tool.name,
+          })}
+        </Button>
+        <Button href={href("/download/")}>{t("site.detail.download")}</Button>
+      </aside>
+    </div>
+    {related.length > 0 && (
+      <section class="content-bottom">
+        <div class="section-heading">
+          <h2>{t("site.detail.related")}</h2>
+        </div>
+        <div class="tool-grid">
+          {related.map((item) => (
+            <a class="tool-card" href={href(`/tools/${item.id}/`)}>
+              <h3>{item.name}</h3>
+              <p>{item.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>

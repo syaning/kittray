@@ -2,7 +2,7 @@
 
 Updated: 2026-11-29
 
-Status: v0.1.1 with a public Astro website, deployed web tools, and GitHub Release distribution
+Status: v0.2.0 with a public Astro website, deployed web tools, and GitHub Release distribution
 
 Delivery targets: standalone CLI, static web app, and desktop application
 
@@ -14,7 +14,7 @@ The first release implements **10 categories, 46 tool pages, and 96 operations**
 
 The navigation hierarchy is **category → tool → operation**. A category groups related tools in the sidebar; a tool has its own page and stable ID; operations appear as tabs within that page. For example, Base64 encoding and decoding share one tool page.
 
-Project documentation, source comments, and CLI usage instructions use English. The current graphical interface and catalog are Chinese. Chinese typography, uppercase currency, and Unicode fixtures retain the characters required by those features.
+Project documentation, source comments, and CLI usage instructions use English. The graphical interface defaults to English and supports Simplified Chinese; the legacy CLI catalog retains its original display text. Chinese typography, uppercase currency, and Unicode fixtures retain the characters required by those features.
 
 ### Product boundaries
 
@@ -335,10 +335,18 @@ No network-dependent tool should silently upload local input. If a future featur
 
 The website is an independent Astro static application in `site/`, adapted from the MIT-licensed AstroWind template. It uses the existing kittray visual identity and actual application screenshots. Its pages include the homepage, the category directory, 46 tool guides, getting-started and platform documentation, downloads, changelog, privacy, and template credits.
 
-The directory is keyed by the shared `catalog.json` tool IDs and operation counts, with English website copy maintained separately. It links directly to the existing app's hash routes. Website pages do not load the app's React / WASM runtime, and the website does not register a service worker.
+The directory is keyed by the shared `catalog.json` tool IDs and operation counts, with localized names, descriptions, and parameter labels shared with the application. It links directly to the existing app's hash routes. Website pages do not load the app's React / WASM runtime, and the website does not register a service worker.
 
 The public website and app use two Cloudflare Workers Static Assets deployments, named `kittray-site` and `kittray-app`. The first deployment uses the account's workers.dev subdomain. Production website builds use real `SITE_URL` and `PUBLIC_APP_URL` HTTPS origins for canonical URLs, sitemaps, social metadata, and deep links. Placeholder or local origins are rejected by the website deployment script.
 
 The repository is public. Downloads are served from GitHub Releases; R2 is not used. A build-time fetch reads only stable published releases and uploaded assets from the expected GitHub repository. The download page displays available package names, sizes, release notes, and checksum links. It shows an explicit unpublished state when no release is available.
 
 GitHub Actions verifies static pages, resources, navigation, mobile layouts, theme persistence, command copying, and deep links into the working tool app. Deployment requires explicitly configured Cloudflare secrets and public-origin variables. Pull requests do not deploy with production credentials. The release workflow builds native macOS Apple Silicon packages, tests them, stages assets in a draft, and publishes only after uploads complete.
+
+## 12. Internationalization
+
+The website and graphical applications default to English and support Simplified Chinese. Locale metadata is declared in `shared/i18n/locales.json`; `app`, `catalog`, `site`, and `core` JSON resources are split by domain. The React interface, Astro tool guides, and Rust diagnostics use the same language resources. Frontend translation keys are type-checked and coverage checks compare keys and placeholders.
+
+English website pages keep the existing root URLs. Other locales use a locale prefix, starting with `/zh/`. One route generator and shared views render every language, including localized documentation, canonical URLs, alternate-language links, Open Graph locale metadata, and sitemap alternates. Language selection preserves the current page. Tool links carry an explicit `lang` query parameter across the two origins.
+
+The application uses query parameter, saved preference, then English in that order. Browser language does not override this default. Changing language preserves tools, operations, inputs, parameters, favorites, and existing results; it does not rerun computations. Both language packs are bundled for offline switching. User text, machine IDs, numeric values, binary data, and intentional Chinese output are not translated. Unknown third-party errors retain their original diagnostics. Contributor details and extension steps are documented in `docs/i18n.md`.

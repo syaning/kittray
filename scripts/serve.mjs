@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { resolve, extname } from "node:path";
+import { resolve, extname, dirname } from "node:path";
 const root = resolve(process.argv[2] || "web/dist");
 const port = Number(process.env.PORT || process.argv[3] || 4173);
 const types = {
@@ -16,6 +16,7 @@ const types = {
   ".xml": "application/xml; charset=utf-8",
 };
 createServer(async (req, res) => {
+  let requested = root;
   try {
     const pathname = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname,
@@ -26,6 +27,7 @@ createServer(async (req, res) => {
       res.end();
       return;
     }
+    requested = p;
     if ((await stat(p)).isDirectory()) p = resolve(p, "index.html");
     const b = await readFile(p);
     res.writeHead(200, {
@@ -34,14 +36,19 @@ createServer(async (req, res) => {
     });
     res.end(b);
   } catch {
-    try {
-      const page = await readFile(resolve(root, "404.html"));
-      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(page);
-    } catch {
-      res.writeHead(404);
-      res.end("Not found");
+    let directory = dirname(requested);
+    while (directory === root || directory.startsWith(root + "/")) {
+      try {
+        const page = await readFile(resolve(directory, "404.html"));
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(page);
+        return;
+      } catch {}
+      if (directory === root) break;
+      directory = dirname(directory);
     }
+    res.writeHead(404);
+    res.end("Not found");
   }
 }).listen(port, "127.0.0.1", () =>
   console.log(`kittray: http://127.0.0.1:${port}`),

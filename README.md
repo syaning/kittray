@@ -1,6 +1,6 @@
 # kittray
 
-A local-first developer and office toolbox built with Rust. Version 0.1.1 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
+A local-first developer and office toolbox built with Rust. Version 0.2.0 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
 
 The name combines **kit** and **tray**: everyday tools kept within reach.
 
@@ -11,7 +11,7 @@ The name combines **kit** and **tray**: everyday tools kept within reach.
 - **Shared Rust core:** native execution for CLI and desktop; WebAssembly in a Web Worker for browsers.
 - **Local processing:** no account, application backend, input uploads, or telemetry. The web app works offline after its application resources have been cached.
 - **Shared interface:** search, categories, favorites, recent tools, session drafts, examples, copy, export, themes, and responsive layouts.
-- **English project documentation:** the current graphical interface and tool catalog use Chinese. Unicode and Chinese text samples are intentional functional test data.
+- **English and Chinese:** the website and graphical apps default to English and include a language selector. Tool IDs, option values, inputs, and functional Unicode samples remain unchanged.
 
 ## Tools
 
@@ -129,10 +129,11 @@ pnpm test:web              # Requires pnpm preview and local Google Chrome.
 
 ## Project website
 
-The English project website uses Astro with customized AstroWind components. It includes the product homepage, 46 tool detail pages, searchable categories, documentation, downloads, changelog, and privacy information. The existing React / WASM application is deployed separately.
+The bilingual project website uses Astro with customized AstroWind components. It includes the product homepage, 46 tool detail pages, searchable categories, documentation, downloads, changelog, and privacy information. The existing React / WASM application is deployed separately.
 
 ```sh
 pnpm dev:site              # Website development on port 4321.
+pnpm check:i18n
 pnpm check:site
 pnpm build:site
 pnpm preview:site          # Serve the built website on port 4321.
@@ -142,7 +143,7 @@ pnpm test:site             # Requires both preview servers and Chrome.
 
 Downloads link directly to uploaded assets from published stable GitHub Releases. Drafts, prereleases, and unfinished uploads are excluded. Release information is fetched during the website build; an unpublished state is shown when no release exists.
 
-The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI. `pnpm deploy:app` publishes the app; `SITE_URL` and `PUBLIC_APP_URL` must be set to the actual HTTPS origins before `pnpm deploy:site`. See [site/DEPLOYMENT.md](site/DEPLOYMENT.md) for first deployment, GitHub Actions setup, release publishing, and custom domains. See [site/TEMPLATE.md](site/TEMPLATE.md) for template provenance and licensing.
+The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI. `pnpm deploy:app` publishes the app; `SITE_URL` and `PUBLIC_APP_URL` must be set to the actual HTTPS origins before `pnpm deploy:site`. See [site/DEPLOYMENT.md](site/DEPLOYMENT.md) for first deployment, GitHub Actions setup, release publishing, and custom domains. See [site/TEMPLATE.md](site/TEMPLATE.md) for template provenance and licensing. See [docs/i18n.md](docs/i18n.md) to add another language.
 
 ## Build artifacts
 
@@ -150,13 +151,13 @@ The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI
 
 | Artifact                                           | Purpose                                            |
 | -------------------------------------------------- | -------------------------------------------------- |
-| `kittray` / `kittray-cli-0.1.1-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
-| `kittray_0.1.1_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
-| `kittray_0.1.1_aarch64.app.zip`                    | macOS application archive                          |
-| `kittray-web-0.1.1.zip`                            | Static web app with a local launcher               |
+| `kittray` / `kittray-cli-0.2.0-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
+| `kittray_0.2.0_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
+| `kittray_0.2.0_aarch64.app.zip`                    | macOS application archive                          |
+| `kittray-web-0.2.0.zip`                            | Static web app with a local launcher               |
 | `SHA256SUMS` / `release-manifest.json`             | File checksums and release metadata                |
 
-Version 0.1.1 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
+Version 0.2.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
 
 ## Behavior and limits
 
@@ -178,7 +179,8 @@ crates/cli/        Standalone command-line application
 crates/wasm/       WebAssembly bindings for browser workers
 apps/desktop/     Tauri host and native copy / save adapters
 web/              Shared React / TypeScript interface
-site/             Astro project website and documentation
+shared/i18n/      Locale registry and domain-specific English / Chinese resources
+site/             Astro project website and localized documentation
 .github/          Website verification, deployment, and release workflows
 catalog.json      Categories, operations, options, and examples
 scripts/          Build, packaging, catalog, and license helpers

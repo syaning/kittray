@@ -1,37 +1,48 @@
 ---
 import Layout from "./Layout.astro";
+import { translator, sitePath, type Locale } from "../i18n";
 interface Props {
+  locale: Locale;
   frontmatter: { title: string; description: string };
+  fallback?: boolean;
 }
-const { frontmatter } = Astro.props;
+const { locale, frontmatter, fallback = false } = Astro.props,
+  t = translator(locale);
 const navigation = [
-  { title: "Getting started", href: "/docs/" },
-  { title: "Command line", href: "/docs/cli/" },
-  { title: "Web & offline", href: "/docs/web/" },
-  { title: "Desktop app", href: "/docs/desktop/" },
-  { title: "Behavior & limits", href: "/docs/limits/" },
-];
+  ["site.docs.index", "/docs/"],
+  ["site.docs.cli", "/docs/cli/"],
+  ["site.docs.web", "/docs/web/"],
+  ["site.docs.desktop", "/docs/desktop/"],
+  ["site.docs.limits", "/docs/limits/"],
+] as const;
 ---
 
-<Layout title={frontmatter.title} description={frontmatter.description}>
+<Layout
+  locale={locale}
+  title={frontmatter.title}
+  description={frontmatter.description}
+>
   <div class="wrap docs-shell">
-    <nav class="docs-sidebar" aria-label="Documentation">
-      <h2>Documentation</h2>
-      {navigation.map((item) => (
+    <nav class="docs-sidebar" aria-label={t("site.docs.title")}>
+      <h2>{t("site.docs.title")}</h2>
+      {navigation.map(([title, path]) => (
         <a
-          href={item.href}
-          aria-current={Astro.url.pathname === item.href ? "page" : undefined}
+          href={sitePath(locale, path)}
+          aria-current={
+            Astro.url.pathname === sitePath(locale, path) ? "page" : undefined
+          }
         >
-          {item.title}
+          {t(title)}
         </a>
       ))}
     </nav>
-    <article class="prose">
+    <article class="prose" lang={fallback ? "en" : undefined}>
       <header class="page-intro">
-        <p class="eyebrow">Documentation</p>
+        <p class="eyebrow">{t("site.docs.title")}</p>
         <h1>{frontmatter.title}</h1>
         <p>{frontmatter.description}</p>
       </header>
+      {fallback && <p class="notice">{t("site.docs.fallback")}</p>}
       <slot />
     </article>
   </div>

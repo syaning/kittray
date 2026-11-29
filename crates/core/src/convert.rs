@@ -8,7 +8,7 @@ fn d(s: &str) -> Result<Decimal> {
 fn radix(r: &Request) -> Result<Output> {
     let base = r.n("from", 10);
     if ![2, 8, 10, 16].contains(&base) {
-        bail!("来源进制必须为 2/8/10/16")
+        bail!("Source base must be 2/8/10/16")
     };
     let mut s = r.input.trim().replace('_', "");
     if (base == 16 && s.starts_with("0x"))
@@ -19,7 +19,7 @@ fn radix(r: &Request) -> Result<Output> {
     }
     let width = r.n("width", 64);
     if !(1..=128).contains(&width) {
-        bail!("位宽必须为 1–128")
+        bail!("Bit width must be 1–128")
     };
     let signed = r.b("signed", false);
     let negative = s.starts_with('-');
@@ -30,21 +30,21 @@ fn radix(r: &Request) -> Result<Output> {
         (1u128 << width) - 1
     };
     if raw > max {
-        bail!("输入超出指定位宽")
+        bail!("Input exceeds the selected bit width")
     }
     let mut n = raw;
     if negative {
         if !signed {
-            bail!("负数需要有符号模式")
+            bail!("Negative numbers require signed mode")
         };
         let limit = 1u128 << (width - 1);
         if raw > limit {
-            bail!("负数超出有符号范围")
+            bail!("Negative value exceeds the signed range")
         };
         n = (!raw).wrapping_add(1) & max;
     }
     if signed && base == 10 && !negative && raw > (1u128 << (width - 1)) - 1 {
-        bail!("十进制输入超出有符号正数范围")
+        bail!("Decimal input exceeds the positive signed range")
     }
     let decimal = if signed && (n & (1u128 << (width - 1))) != 0 {
         format!("-{}", (!n & max).wrapping_add(1))
@@ -68,7 +68,7 @@ fn size_factor(s: &str) -> Result<Decimal> {
         "GiB" => (3, 1024),
         "TiB" => (4, 1024),
         "PiB" => (5, 1024),
-        _ => bail!("未知存储单位"),
+        _ => bail!("Unknown storage unit"),
     };
     Ok(Decimal::from_i128_with_scale((base as i128).pow(pow), 0))
 }
@@ -86,9 +86,9 @@ fn units(r: &Request) -> Result<Output> {
             "K" => x.checked_sub(d("273.15")?),
             _ => Some(x),
         }
-        .ok_or_else(|| anyhow::anyhow!("温度数值超出范围"))?;
+        .ok_or_else(|| anyhow::anyhow!("Temperature is out of range"))?;
         if c < d("-273.15")? {
-            bail!("温度不能低于绝对零度")
+            bail!("Temperature cannot be below absolute zero")
         };
         let y = match to {
             "F" => c
@@ -98,7 +98,7 @@ fn units(r: &Request) -> Result<Output> {
             "K" => c.checked_add(d("273.15")?),
             _ => Some(c),
         }
-        .ok_or_else(|| anyhow::anyhow!("温度数值超出范围"))?;
+        .ok_or_else(|| anyhow::anyhow!("Temperature is out of range"))?;
         return Ok(Output::text(y.normalize().to_string()));
     }
     let units = [
@@ -134,18 +134,18 @@ fn units(r: &Request) -> Result<Output> {
     let a = units
         .iter()
         .find(|x| x.0 == from)
-        .ok_or_else(|| anyhow::anyhow!("未知来源单位"))?;
+        .ok_or_else(|| anyhow::anyhow!("Unknown source unit"))?;
     let b = units
         .iter()
         .find(|x| x.0 == to)
-        .ok_or_else(|| anyhow::anyhow!("未知目标单位"))?;
+        .ok_or_else(|| anyhow::anyhow!("Unknown target unit"))?;
     if a.1 != b.1 {
-        bail!("不能跨物理维度换算")
+        bail!("Cannot convert between different physical dimensions")
     };
     let y = x
         .checked_mul(d(a.2)?)
         .and_then(|v| v.checked_div(d(b.2).ok()?))
-        .ok_or_else(|| anyhow::anyhow!("数值超出范围"))?;
+        .ok_or_else(|| anyhow::anyhow!("Value is out of range"))?;
     Ok(Output::text(y.normalize().to_string()))
 }
 fn color(r: &Request) -> Result<Output> {
@@ -155,7 +155,7 @@ fn color(r: &Request) -> Result<Output> {
         let h = match h.len() {
             3 | 4 => h.chars().flat_map(|c| [c, c]).collect::<String>(),
             6 | 8 => h.into(),
-            _ => bail!("HEX 颜色长度须为 3/4/6/8"),
+            _ => bail!("HEX color length must be 3/4/6/8"),
         };
         let b = hex::decode(h)?;
         (
@@ -170,7 +170,7 @@ fn color(r: &Request) -> Result<Output> {
             .map(|m| m.as_str().parse::<f64>())
             .collect::<std::result::Result<Vec<_>, _>>()?;
         if nums.len() < 3 || nums.len() > 4 {
-            bail!("请输入 HEX、rgb(r,g,b) 或 hsl(h,s%,l%)")
+            bail!("Enter HEX, rgb(r,g,b), or hsl(h,s%,l%)")
         };
         let a = nums.get(3).copied().unwrap_or(1.);
         if s.to_lowercase().starts_with("hsl") {
@@ -178,7 +178,7 @@ fn color(r: &Request) -> Result<Output> {
             let sat = nums[1] / 100.;
             let l = nums[2] / 100.;
             if !(0. ..=1.).contains(&sat) || !(0. ..=1.).contains(&l) {
-                bail!("HSL 百分比须为 0–100")
+                bail!("HSL percentages must be 0–100")
             };
             let c = (1. - (2. * l - 1.).abs()) * sat;
             let x = c * (1. - (h % 2. - 1.).abs());
@@ -194,18 +194,18 @@ fn color(r: &Request) -> Result<Output> {
             (rr + m, gg + m, bb + m, a)
         } else if s.to_lowercase().starts_with("rgb") {
             if s.contains('%') {
-                bail!("RGB 请使用 0–255 数值；百分比请使用 HSL")
+                bail!("RGB requires values from 0–255; use HSL for percentages")
             };
             if nums[..3].iter().any(|n| !(0. ..=255.).contains(n)) {
-                bail!("RGB 值须为 0–255")
+                bail!("RGB values must be 0–255")
             };
             (nums[0] / 255., nums[1] / 255., nums[2] / 255., a)
         } else {
-            bail!("无法识别颜色格式")
+            bail!("Unrecognized color format")
         }
     };
     if !(0. ..=1.).contains(&alpha) {
-        bail!("透明度须为 0–1")
+        bail!("Alpha must be 0–1")
     };
     let max = red.max(green).max(blue);
     let min = red.min(green).min(blue);
@@ -247,11 +247,11 @@ impl Parser<'_> {
     fn expr(&mut self, min: u8) -> Result<Decimal> {
         self.depth += 1;
         if self.depth > 64 {
-            bail!("表达式嵌套过深")
+            bail!("Expression nesting is too deep")
         };
         self.ws();
         let mut lhs = if self.i >= self.s.len() {
-            bail!("表达式不完整")
+            bail!("Incomplete expression")
         } else if self.s[self.i] == b'-' || self.s[self.i] == b'+' {
             let sign = self.s[self.i];
             self.i += 1;
@@ -266,7 +266,7 @@ impl Parser<'_> {
             let v = self.expr(0)?;
             self.ws();
             if self.s.get(self.i) != Some(&b')') {
-                bail!("缺少右括号")
+                bail!("Missing closing parenthesis")
             };
             self.i += 1;
             v
@@ -278,7 +278,7 @@ impl Parser<'_> {
             let name = std::str::from_utf8(&self.s[start..self.i])?;
             self.ws();
             if self.s.get(self.i) != Some(&b'(') {
-                bail!("函数后需要括号")
+                bail!("A function must be followed by parentheses")
             };
             self.i += 1;
             let a = self.expr(0)?;
@@ -291,18 +291,20 @@ impl Parser<'_> {
             };
             self.ws();
             if self.s.get(self.i) != Some(&b')') {
-                bail!("函数缺少右括号")
+                bail!("Missing closing parenthesis after function arguments")
             };
             self.i += 1;
             match (name, b) {
                 ("abs", None) => a.abs(),
-                ("sqrt", None) => a.sqrt().ok_or_else(|| anyhow::anyhow!("负数不能开平方"))?,
+                ("sqrt", None) => a.sqrt().ok_or_else(|| {
+                    anyhow::anyhow!("Cannot take the square root of a negative value")
+                })?,
                 ("floor", None) => a.floor(),
                 ("ceil", None) => a.ceil(),
                 ("round", None) => a.round(),
                 ("min", Some(b)) => a.min(b),
                 ("max", Some(b)) => a.max(b),
-                _ => bail!("未知函数或参数个数不匹配：{name}"),
+                _ => bail!("Unknown function or incorrect number of arguments: {name}"),
             }
         } else {
             let start = self.i;
@@ -323,7 +325,7 @@ impl Parser<'_> {
                 }
             }
             if start == self.i {
-                bail!("非法字符，字节位置 {}", self.i)
+                bail!("Invalid character at byte position {}", self.i)
             };
             d(std::str::from_utf8(&self.s[start..self.i])?)?
         };
@@ -351,17 +353,17 @@ impl Parser<'_> {
                 b'%' => lhs.checked_rem(rhs),
                 b'^' => {
                     if !rhs.fract().is_zero() {
-                        bail!("指数必须是整数")
+                        bail!("Exponent must be an integer")
                     };
                     let exponent = rhs
                         .to_i64()
                         .filter(|x| (-100..=100).contains(x))
-                        .ok_or_else(|| anyhow::anyhow!("指数范围为 -100–100"))?;
+                        .ok_or_else(|| anyhow::anyhow!("Exponent must be -100–100"))?;
                     let mut v = Decimal::ONE;
                     for _ in 0..exponent.unsigned_abs() {
                         v = v
                             .checked_mul(lhs)
-                            .ok_or_else(|| anyhow::anyhow!("乘方超出范围"))?
+                            .ok_or_else(|| anyhow::anyhow!("Power is out of range"))?
                     }
                     if exponent < 0 {
                         Decimal::ONE.checked_div(v)
@@ -371,7 +373,7 @@ impl Parser<'_> {
                 }
                 _ => None,
             }
-            .ok_or_else(|| anyhow::anyhow!("除以零或数值超出范围"))?;
+            .ok_or_else(|| anyhow::anyhow!("Division by zero or value out of range"))?;
         }
         self.depth -= 1;
         Ok(lhs)
@@ -383,18 +385,18 @@ pub fn run(r: &Request) -> Result<Output> {
         "storage" => {
             let precision = r.n("precision", 6);
             if !(0..=20).contains(&precision) {
-                bail!("精度须为 0–20")
+                bail!("Precision must be 0–20")
             };
             let bytes = d(&r.input)?
                 .checked_mul(size_factor(r.s("from", "MB"))?)
-                .ok_or_else(|| anyhow::anyhow!("数值超出范围"))?;
+                .ok_or_else(|| anyhow::anyhow!("Value is out of range"))?;
             let mut out = serde_json::Map::new();
             for name in [
                 "B", "kB", "MB", "GB", "TB", "PB", "KiB", "MiB", "GiB", "TiB", "PiB",
             ] {
                 let x = bytes
                     .checked_div(size_factor(name)?)
-                    .ok_or_else(|| anyhow::anyhow!("数值超出范围"))?;
+                    .ok_or_else(|| anyhow::anyhow!("Value is out of range"))?;
                 out.insert(
                     name.into(),
                     json!(x.round_dp(precision as u32).normalize().to_string()),
@@ -406,7 +408,7 @@ pub fn run(r: &Request) -> Result<Output> {
         "color" => color(r),
         "calculator" => {
             if r.input.len() > 10000 {
-                bail!("表达式过长")
+                bail!("Expression is too long")
             };
             let mut p = Parser {
                 s: r.input.as_bytes(),
@@ -416,7 +418,7 @@ pub fn run(r: &Request) -> Result<Output> {
             let n = p.expr(0)?;
             p.ws();
             if p.i != p.s.len() {
-                bail!("存在未解析内容，字节位置 {}", p.i)
+                bail!("Unparsed content at byte position {}", p.i)
             };
             Ok(Output::text(n.normalize().to_string()))
         }

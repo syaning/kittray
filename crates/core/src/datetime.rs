@@ -5,12 +5,12 @@ use std::str::FromStr;
 
 fn tz(s: &str) -> Result<Tz> {
     s.parse()
-        .map_err(|_| anyhow::anyhow!("未知 IANA 时区：{s}"))
+        .map_err(|_| anyhow::anyhow!("Unknown IANA time zone: {s}"))
 }
 fn parse(s: &str, zone: Tz, dis: &str) -> Result<DateTime<Tz>> {
     if let Ok(d) = DateTime::parse_from_rfc3339(s.trim()) {
         if d.timestamp_subsec_nanos() >= 1_000_000_000 {
-            bail!("不支持闰秒输入")
+            bail!("Leap-second input is not supported")
         };
         return Ok(d.with_timezone(&zone));
     }
@@ -24,9 +24,11 @@ fn parse(s: &str, zone: Tz, dis: &str) -> Result<DateTime<Tz>> {
         LocalResult::Ambiguous(a, b) => match dis {
             "earlier" => Ok(a.min(b)),
             "later" => Ok(a.max(b)),
-            _ => bail!("夏令时重复时间，请选择 earlier 或 later"),
+            _ => bail!("Ambiguous daylight-saving time; choose earlier or later"),
         },
-        LocalResult::None => bail!("该时区不存在此本地时间（夏令时跳时）"),
+        LocalResult::None => {
+            bail!("This local time does not exist in the selected time zone (daylight-saving gap)")
+        }
     }
 }
 fn unit(s: &str) -> Result<i128> {
@@ -35,7 +37,7 @@ fn unit(s: &str) -> Result<i128> {
         "ms" => Ok(1_000_000),
         "us" => Ok(1_000),
         "ns" => Ok(1),
-        _ => bail!("单位应为 s / ms / us / ns"),
+        _ => bail!("Unit must be s / ms / us / ns"),
     }
 }
 fn ns(d: DateTime<Tz>) -> i128 {
@@ -57,10 +59,10 @@ pub fn run(r: &Request) -> Result<Output> {
                     .trim()
                     .parse::<i128>()?
                     .checked_mul(unit(r.s("unit", "s"))?)
-                    .ok_or_else(|| anyhow::anyhow!("时间戳超出范围"))?;
+                    .ok_or_else(|| anyhow::anyhow!("Timestamp is out of range"))?;
                 let sec = i64::try_from(n.div_euclid(1_000_000_000))?;
                 let d = DateTime::<Utc>::from_timestamp(sec, n.rem_euclid(1_000_000_000) as u32)
-                    .ok_or_else(|| anyhow::anyhow!("日期超出范围"))?
+                    .ok_or_else(|| anyhow::anyhow!("Date is out of range"))?
                     .with_timezone(&z);
                 Ok(time_result(d))
             } else if r.op == "to-unix" {
@@ -68,7 +70,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 let u = unit(r.s("unit", "s"))?;
                 let n = ns(d);
                 if n % u != 0 && r.s("rounding", "exact") == "exact" {
-                    bail!("精度不足：请提高单位精度，或显式选择 floor / truncate")
+                    bail!("Insufficient precision; use a finer unit or explicitly choose floor / truncate")
                 }
                 let n = if r.s("rounding", "exact") == "floor" {
                     n.div_euclid(u)
@@ -99,13 +101,13 @@ pub fn run(r: &Request) -> Result<Output> {
                         "days" | "weeks" => {
                             let days = amount
                                 .checked_mul(if kind == "weeks" { 7 } else { 1 })
-                                .ok_or_else(|| anyhow::anyhow!("数量超出范围"))?;
+                                .ok_or_else(|| anyhow::anyhow!("Quantity is out of range"))?;
                             let dur = Duration::try_days(days)
-                                .ok_or_else(|| anyhow::anyhow!("天数超出范围"))?;
+                                .ok_or_else(|| anyhow::anyhow!("Day count is out of range"))?;
                             let n = d
                                 .naive_local()
                                 .checked_add_signed(dur)
-                                .ok_or_else(|| anyhow::anyhow!("日期超出范围"))?;
+                                .ok_or_else(|| anyhow::anyhow!("Date is out of range"))?;
                             parse(&n.to_string(), z, dis)?
                         }
                         "hours" | "minutes" | "seconds" => {
@@ -115,14 +117,14 @@ pub fn run(r: &Request) -> Result<Output> {
                                     "minutes" => 60,
                                     _ => 1,
                                 })
-                                .ok_or_else(|| anyhow::anyhow!("数量超出范围"))?;
+                                .ok_or_else(|| anyhow::anyhow!("Quantity is out of range"))?;
                             d.checked_add_signed(
                                 Duration::try_seconds(sec)
-                                    .ok_or_else(|| anyhow::anyhow!("时长超出范围"))?,
+                                    .ok_or_else(|| anyhow::anyhow!("Duration is out of range"))?,
                             )
-                            .ok_or_else(|| anyhow::anyhow!("日期超出范围"))?
+                            .ok_or_else(|| anyhow::anyhow!("Date is out of range"))?
                         }
-                        _ => bail!("不支持的日期单位"),
+                        _ => bail!("Unsupported date unit"),
                     };
                     Ok(time_result(out))
                 }
@@ -144,13 +146,13 @@ pub fn run(r: &Request) -> Result<Output> {
                 "unix5" => 5,
                 "seconds6" => 6,
                 "year7" => 7,
-                _ => bail!("未知 Cron 方言"),
+                _ => bail!("Unknown Cron dialect"),
             };
             if fields.len() != expected {
-                bail!("方言与字段数不匹配：应为 {expected} 字段")
+                bail!("Dialect and field count do not match: expected {expected} fields")
             }
             if fields.iter().any(|s| s.contains('?') || s.contains('#')) {
-                bail!("不支持 Quartz ? / L / W / # 扩展")
+                bail!("Quartz ? / L / W / # extensions are not supported")
             }
             let mut normalized = if expected == 5 {
                 let mut v = vec!["0".to_string()];
@@ -182,7 +184,7 @@ pub fn run(r: &Request) -> Result<Output> {
             )?;
             let count = r.count(10)?;
             if count > 100 {
-                bail!("Cron 预览最多 100 次")
+                bail!("Cron preview supports at most 100 occurrences")
             }
             let mut dates = std::collections::BTreeSet::new();
             for expr in expressions {
@@ -195,14 +197,29 @@ pub fn run(r: &Request) -> Result<Output> {
                 .map(|d| d.to_rfc3339())
                 .collect::<Vec<_>>();
             let labels = if expected == 5 {
-                vec!["分钟", "小时", "日期", "月份", "星期"]
+                vec!["Minute", "Hour", "Day of month", "Month", "Day of week"]
             } else if expected == 6 {
-                vec!["秒", "分钟", "小时", "日期", "月份", "星期"]
+                vec![
+                    "Second",
+                    "Minute",
+                    "Hour",
+                    "Day of month",
+                    "Month",
+                    "Day of week",
+                ]
             } else {
-                vec!["秒", "分钟", "小时", "日期", "月份", "星期", "年份"]
+                vec![
+                    "Second",
+                    "Minute",
+                    "Hour",
+                    "Day of month",
+                    "Month",
+                    "Day of week",
+                    "Year",
+                ]
             };
             Ok(Output::json(
-                json!({"dialect":dialect,"timezone":z.name(),"fields":labels.into_iter().zip(fields).map(|(name,value)|json!({"name":name,"expression":value})).collect::<Vec<_>>(),"next":dates,"note":if expected==7{"7 字段模式：日期与星期 AND；星期 1=Sunday，7=Saturday；不是完整 Quartz"}else{"Unix 语义：星期 0/7=Sunday；日期与星期均限制时使用 OR"}}),
+                json!({"dialect":dialect,"timezone":z.name(),"fields":labels.into_iter().zip(fields).map(|(name,value)|json!({"name":name,"expression":value})).collect::<Vec<_>>(),"next":dates,"note":if expected==7{"7 fields: day-of-month AND day-of-week; weekdays 1=Sunday, 7=Saturday; not full Quartz"}else{"Unix semantics: weekdays 0/7=Sunday; OR when day-of-month and day-of-week are both restricted"}}),
             ))
         }
         _ => Err(unsupported(r)),
@@ -225,7 +242,7 @@ fn unix_weekday(field: &str) -> Result<String> {
             _ => s.parse::<u32>()?,
         };
         if n > 7 {
-            bail!("星期范围为 0–7")
+            bail!("Weekday must be 0–7")
         };
         Ok(n)
     };
@@ -237,7 +254,7 @@ fn unix_weekday(field: &str) -> Result<String> {
             (part, 1)
         };
         if step == 0 || step > 7 {
-            bail!("星期步长须为 1–7")
+            bail!("Weekday step must be 1–7")
         }
         let (a, b) = if range == "*" {
             (0, 6)
@@ -248,7 +265,7 @@ fn unix_weekday(field: &str) -> Result<String> {
             (a, if part.contains('/') { 6 } else { a })
         };
         if a > b {
-            bail!("星期范围起点不能大于终点")
+            bail!("Weekday range start cannot exceed its end")
         };
         for x in (a..=b).step_by(step as usize) {
             values.insert(x % 7 + 1);

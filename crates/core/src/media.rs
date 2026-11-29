@@ -20,7 +20,7 @@ fn export(image: &DynamicImage, r: &Request) -> Result<Output> {
         "jpeg" => {
             let quality = r.n("quality", 85);
             if !(1..=100).contains(&quality) {
-                bail!("JPEG 质量须为 1–100")
+                bail!("JPEG quality must be 1–100")
             }
             let rgb = image.to_rgba8();
             let bg = if r.s("background", "white") == "black" {
@@ -47,7 +47,7 @@ fn export(image: &DynamicImage, r: &Request) -> Result<Output> {
         "png" => image.write_to(&mut bytes, ImageFormat::Png)?,
         "webp" => image.write_to(&mut bytes, ImageFormat::WebP)?,
         "bmp" => image.write_to(&mut bytes, ImageFormat::Bmp)?,
-        _ => bail!("导出支持 png / jpeg / webp / bmp"),
+        _ => bail!("Export supports png / jpeg / webp / bmp"),
     }
     let mime = match fmt {
         "jpeg" => "image/jpeg",
@@ -85,19 +85,19 @@ pub fn run(r: &Request) -> Result<Output> {
                 return Err(unsupported(r));
             };
             if input.len() > 7000 {
-                bail!("二维码输入过长")
+                bail!("QR input is too long")
             }
             let level = match r.s("level", "M") {
                 "L" => EcLevel::L,
                 "M" => EcLevel::M,
                 "Q" => EcLevel::Q,
                 "H" => EcLevel::H,
-                _ => bail!("纠错等级应为 L/M/Q/H"),
+                _ => bail!("Error correction level must be L/M/Q/H"),
             };
             let code = QrCode::with_error_correction_level(input.as_bytes(), level)?;
             let scale = r.n("scale", 8);
             if !(1..=20).contains(&scale) {
-                bail!("模块倍率须为 1–20")
+                bail!("Module scale must be 1–20")
             }
             if r.s("format", "svg") == "svg" {
                 let svg = code
@@ -120,7 +120,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 DynamicImage::ImageLuma8(img).write_to(&mut bytes, ImageFormat::Png)?;
                 Ok(Output::binary(bytes.get_ref(), "image/png", "qrcode.png"))
             } else {
-                bail!("二维码导出支持 svg / png")
+                bail!("QR export supports svg / png")
             }
         }
         "qr-read" => {
@@ -132,7 +132,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 .filter_map(|g| g.decode().ok().map(|(_, text)| text))
                 .collect::<Vec<_>>();
             if decoded.is_empty() {
-                bail!("没有识别到可解码的二维码，请检查图片清晰度和边界")
+                bail!("No decodable QR code found; check image clarity and borders")
             };
             Ok(Output::json(
                 json!({"count":decoded.len(),"results":decoded}),
@@ -140,7 +140,7 @@ pub fn run(r: &Request) -> Result<Output> {
         }
         "barcode" => {
             if r.input.len() > 128 {
-                bail!("条码内容最多 128 字节")
+                bail!("Barcode content must not exceed 128 bytes")
             }
             let typ = r.s("type", "code128");
             let bits = match typ {
@@ -149,12 +149,12 @@ pub fn run(r: &Request) -> Result<Output> {
                 }
                 "ean13" => barcoders::sym::ean13::EAN13::new(&r.input)?.encode(),
                 "code39" => barcoders::sym::code39::Code39::new(&r.input)?.encode(),
-                _ => bail!("支持 Code128 B、EAN13、Code39"),
+                _ => bail!("Supported barcodes: Code128 B, EAN13, Code39"),
             };
             let height = r.n("height", 100);
             let scale = r.n("scale", 2);
             if !(20..=1000).contains(&height) || !(1..=8).contains(&scale) {
-                bail!("条码高度须为 20–1000，倍率为 1–8")
+                bail!("Barcode height must be 20–1000 and scale 1–8")
             }
             if r.s("format", "svg") == "svg" {
                 let mut svg=format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><rect width='100%' height='100%' fill='white'/>",bits.len()+20,height);
@@ -192,7 +192,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 DynamicImage::ImageRgba8(img).write_to(&mut out, ImageFormat::Png)?;
                 Ok(Output::binary(out.get_ref(), "image/png", "barcode.png"))
             } else {
-                bail!("条码支持 svg / png")
+                bail!("Barcode export supports svg / png")
             }
         }
         "image-resize" => {
@@ -207,7 +207,7 @@ pub fn run(r: &Request) -> Result<Output> {
                     let w = r.n("width", img.width() as i64);
                     let h = r.n("height", img.height() as i64);
                     if !(1..=8192).contains(&w) || !(1..=8192).contains(&h) || w * h > 16_000_000 {
-                        bail!("尺寸须为 1–8192 且不超过 1600 万像素")
+                        bail!("Dimensions must be 1–8192 and no more than 16 million pixels")
                     };
                     img = if r.b("keepAspect", true) {
                         img.resize(w as u32, h as u32, image::imageops::FilterType::Lanczos3)
@@ -227,7 +227,7 @@ pub fn run(r: &Request) -> Result<Output> {
                         || x.checked_add(w).is_none_or(|n| n > img.width() as i64)
                         || y.checked_add(h).is_none_or(|n| n > img.height() as i64)
                     {
-                        bail!("裁剪区域超出图片范围")
+                        bail!("Crop region exceeds the image bounds")
                     };
                     img = img.crop_imm(x as u32, y as u32, w as u32, h as u32)
                 }
@@ -236,7 +236,7 @@ pub fn run(r: &Request) -> Result<Output> {
                         "90" => img.rotate90(),
                         "180" => img.rotate180(),
                         "270" => img.rotate270(),
-                        _ => bail!("旋转角度应为 90/180/270"),
+                        _ => bail!("Rotation must be 90/180/270"),
                     }
                 }
                 _ => return Err(unsupported(r)),

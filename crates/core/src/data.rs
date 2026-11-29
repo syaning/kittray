@@ -42,7 +42,7 @@ pub(crate) fn parse_json(s: &str) -> Result<Value> {
                     let key: String = serde_json::from_slice(&b[start..i])?;
                     if let Some(Some(keys)) = stack.last_mut() {
                         if !keys.insert(key.clone()) {
-                            bail!("重复 JSON 键 {:?}，字节位置 {}", key, start)
+                            bail!("Duplicate JSON key {:?} at byte position {}", key, start)
                         }
                     }
                 }
@@ -88,7 +88,7 @@ fn delimiter(r: &Request) -> Result<u8> {
     let d = r.s("delimiter", ",");
     let d = if d == "tab" || d == "\\t" { "\t" } else { d };
     if d.len() != 1 {
-        bail!("分隔符必须为单个 ASCII 字符")
+        bail!("Delimiter must be a single ASCII character")
     }
     Ok(d.as_bytes()[0])
 }
@@ -111,7 +111,7 @@ fn csv_value(r: &Request, s: &str) -> Result<Value> {
         })
         .collect();
     if names.iter().collect::<HashSet<_>>().len() != names.len() {
-        bail!("CSV 表头存在重复列名")
+        bail!("CSV headers contain duplicate column names")
     }
     let cols = r
         .s("columns", "")
@@ -120,12 +120,12 @@ fn csv_value(r: &Request, s: &str) -> Result<Value> {
         .map(|x| x.trim().to_string())
         .collect::<Vec<_>>();
     if cols.iter().any(|x| !names.contains(x)) {
-        bail!("选择了不存在的 CSV 列")
+        bail!("A selected CSV column does not exist")
     }
     let mut records = vec![];
     for record in reader.records() {
         if records.len() >= 100000 {
-            bail!("CSV 最多处理十万行")
+            bail!("CSV supports at most 100000 rows")
         }
         let rec = record?;
         let mut map = serde_json::Map::new();
@@ -141,12 +141,12 @@ fn csv_value(r: &Request, s: &str) -> Result<Value> {
 fn write_csv(v: &Value, r: &Request) -> Result<String> {
     let a = v
         .as_array()
-        .ok_or_else(|| anyhow::anyhow!("CSV 转换要求 JSON 对象数组"))?;
+        .ok_or_else(|| anyhow::anyhow!("CSV conversion requires an array of JSON objects"))?;
     let mut names: Vec<String> = vec![];
     for row in a {
         for k in row
             .as_object()
-            .ok_or_else(|| anyhow::anyhow!("每行必须是对象"))?
+            .ok_or_else(|| anyhow::anyhow!("Each row must be an object"))?
             .keys()
         {
             if !names.contains(k) {
@@ -162,7 +162,7 @@ fn write_csv(v: &Value, r: &Request) -> Result<String> {
         .collect::<Vec<_>>();
     if !selected.is_empty() {
         if selected.iter().any(|x| !names.contains(x)) {
-            bail!("选择了不存在的列")
+            bail!("A selected column does not exist")
         }
         names = selected;
     }
@@ -179,7 +179,7 @@ fn write_csv(v: &Value, r: &Request) -> Result<String> {
                 None | Some(Value::Null) => String::new(),
                 Some(Value::String(s)) => s.clone(),
                 Some(Value::Array(_) | Value::Object(_)) => {
-                    bail!("CSV 不支持嵌套字段：{k}，请先展开结构")
+                    bail!("CSV does not support nested field {k}; flatten the structure first")
                 }
                 Some(v) => v.to_string(),
             })
@@ -193,7 +193,7 @@ pub fn run(r: &Request) -> Result<Output> {
         "json" => {
             let mut v = parse_json(&r.input)?;
             match op(r, "format") {
-                "validate" => Ok(Output::text("JSON 有效")),
+                "validate" => Ok(Output::text("Valid JSON")),
                 "minify" => Ok(Output::text(serde_json::to_string(&v)?)),
                 "sort" => {
                     sort(&mut v);
@@ -202,13 +202,13 @@ pub fn run(r: &Request) -> Result<Output> {
                 "path" => {
                     let path = r.s("path", "");
                     let v = v.pointer(path).ok_or_else(|| {
-                        anyhow::anyhow!("JSON Pointer 不存在；请使用 /users/0/name 形式")
+                        anyhow::anyhow!("JSON Pointer not found; use a path such as /users/0/name")
                     })?;
                     Ok(Output::text(serde_json::to_string_pretty(v)?))
                 }
                 "tree" => {
                     if r.input.len() > 1024 * 1024 {
-                        bail!("树形预览输入上限为 1 MiB，较大文件请使用格式化视图")
+                        bail!("Tree preview input is limited to 1 MiB; use formatted view for larger files")
                     };
                     Ok(Output {
                         html: Some(tree(&v)),
@@ -220,7 +220,7 @@ pub fn run(r: &Request) -> Result<Output> {
                         "2" => b"  ".as_slice(),
                         "4" => b"    ".as_slice(),
                         "tab" => b"\t".as_slice(),
-                        _ => bail!("缩进应为 2、4 或 tab"),
+                        _ => bail!("Indentation must be 2, 4, or tab"),
                     };
                     let mut out = vec![];
                     let mut ser = serde_json::Serializer::with_formatter(
@@ -241,7 +241,10 @@ pub fn run(r: &Request) -> Result<Output> {
                 })
                 .collect::<std::result::Result<Vec<_>, _>>()?;
             match op(r, "format") {
-                "validate" => Ok(Output::text(format!("YAML 有效 · {} 个文档", docs.len()))),
+                "validate" => Ok(Output::text(format!(
+                    "Valid YAML · {} documents",
+                    docs.len()
+                ))),
                 "inspect" => Ok(Output::json(serde_json::to_value(
                     serde_json::json!({"documents":docs}),
                 )?)),
@@ -258,7 +261,7 @@ pub fn run(r: &Request) -> Result<Output> {
             let v: toml::Value = toml::from_str(&r.input)?;
             match op(r, "format") {
                 "format" => Ok(Output::text(toml::to_string_pretty(&v)?)),
-                "validate" => Ok(Output::text("TOML 有效")),
+                "validate" => Ok(Output::text("Valid TOML")),
                 "inspect" => Ok(Output::json(toml_to_json(v)?)),
                 _ => Err(unsupported(r)),
             }
@@ -300,14 +303,14 @@ pub fn run(r: &Request) -> Result<Output> {
                 "yaml" => serde_yaml::from_str(&r.input)?,
                 "toml" => toml_to_json(toml::from_str::<toml::Value>(&r.input)?)?,
                 "csv" => csv_value(r, &r.input)?,
-                _ => bail!("未知来源格式"),
+                _ => bail!("Unknown source format"),
             };
             let out = match to {
                 "json" => serde_json::to_string_pretty(&v)?,
                 "yaml" => serde_yaml::to_string(&to_yaml(&v)?)?,
                 "toml" => toml::to_string_pretty(&to_toml(&v)?)?,
                 "csv" => write_csv(&v, r)?,
-                _ => bail!("未知目标格式"),
+                _ => bail!("Unknown target format"),
             };
             Ok(Output::text(out))
         }
@@ -321,7 +324,7 @@ fn exact_float(n: &serde_json::Number) -> Result<f64> {
     let f = n
         .as_f64()
         .filter(|n| n.is_finite())
-        .ok_or_else(|| anyhow::anyhow!("目标格式不支持该数值范围"))?;
+        .ok_or_else(|| anyhow::anyhow!("The target format does not support this numeric range"))?;
     let raw = n.to_string();
     let normalized = f.to_string();
     let decimal = |s: &str| {
@@ -329,7 +332,7 @@ fn exact_float(n: &serde_json::Number) -> Result<f64> {
             .or_else(|_| rust_decimal::Decimal::from_scientific(s))
     };
     if raw != normalized && !matches!((decimal(&raw),decimal(&normalized)),(Ok(a),Ok(b)) if a==b) {
-        bail!("目标格式的浮点数无法无损表达 {raw}；请保留 JSON 或显式将该字段转换为字符串")
+        bail!("The target floating-point format cannot preserve {raw}; keep JSON or explicitly convert the field to a string")
     }
     Ok(f)
 }
@@ -359,14 +362,16 @@ fn to_yaml(v: &Value) -> Result<serde_yaml::Value> {
 fn to_toml(v: &Value) -> Result<toml::Value> {
     use toml::Value as T;
     Ok(match v {
-        Value::Null => bail!("TOML 没有 null 类型；请先移除空值或转换为字符串"),
+        Value::Null => {
+            bail!("TOML has no null type; remove null values or convert them to strings")
+        }
         Value::Bool(b) => T::Boolean(*b),
         Value::String(s) => T::String(s.clone()),
         Value::Number(n) => {
             if let Some(i) = n.as_i64() {
                 T::Integer(i)
             } else if n.as_u64().is_some() {
-                bail!("TOML 整数范围为有符号 64 位")
+                bail!("TOML integers use the signed 64-bit range")
             } else {
                 T::Float(exact_float(n)?)
             }
@@ -391,7 +396,7 @@ fn toml_to_json(v: toml::Value) -> Result<Value> {
             if f.is_finite() {
                 json!(f)
             } else {
-                bail!("JSON 不支持 TOML 的 nan / inf 数值")
+                bail!("JSON does not support TOML nan / inf values")
             }
         }
         toml::Value::Boolean(b) => Value::Bool(b),

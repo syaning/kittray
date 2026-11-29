@@ -1,0 +1,126 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/Icon.astro";
+import { latest, size, date } from "../data/releases";
+import { releasesUrl } from "../config";
+import { translator, sitePath, appHref, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = translator(locale),
+  href = (path: string) => sitePath(locale, path);
+const mac = latest?.assets.find((asset) => asset.name.endsWith(".dmg"));
+const cli = latest?.assets.find((asset) =>
+  /^kittray-cli-.*\.tar\.gz$/.test(asset.name),
+);
+const web = latest?.assets.find((asset) =>
+  /^kittray-web-.*\.zip$/.test(asset.name),
+);
+const checksums = latest?.assets.find((asset) => asset.name === "SHA256SUMS");
+---
+
+<Layout
+  locale={locale}
+  title={t("site.download.title")}
+  description={t("site.download.description")}
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">{t("site.download.tagline")}</p>
+      <h1>{t("site.download.heading")}</h1>
+      <p>{t("site.download.intro")}</p>
+    </header>
+    {latest ? (
+      <div class="release-meta">
+        <span class="release-version">{latest.tag}</span>
+        <span>
+          {t("site.download.published", {
+            date: date(latest.publishedAt, locale),
+          })}
+        </span>
+        <a class="quiet-link" href={latest.url}>
+          {t("site.download.notes")}
+        </a>
+        {checksums && (
+          <a class="quiet-link" href={checksums.url}>
+            {t("site.download.checksums")}
+          </a>
+        )}
+      </div>
+    ) : (
+      <div class="notice">{t("site.download.unpublished")}</div>
+    )}
+    <div class="download-grid">
+      <article class="download-card">
+        <Icon name="desktop" size={28} />
+        <h2>{t("site.download.mac")}</h2>
+        <p>{t("site.download.macIntro")}</p>
+        <p>{t("site.download.macMeta")}</p>
+        {mac ? (
+          <Button variant="primary" href={mac.url}>
+            {t("site.download.dmg")} · {size(mac.bytes, locale)}
+          </Button>
+        ) : (
+          <Button href={releasesUrl}>{t("site.download.view")}</Button>
+        )}
+      </article>
+      <article class="download-card">
+        <Icon name="terminal" size={28} />
+        <h2>{t("site.download.cli")}</h2>
+        <p>{t("site.download.cliIntro")}</p>
+        <p>{t("site.download.cliMeta")}</p>
+        {cli ? (
+          <Button href={cli.url}>
+            {t("site.download.cliButton")} · {size(cli.bytes, locale)}
+          </Button>
+        ) : (
+          <Button href={href("/docs/cli/")}>{t("site.download.build")}</Button>
+        )}
+      </article>
+      <article class="download-card">
+        <Icon name="globe" size={28} />
+        <h2>{t("site.footer.web")}</h2>
+        <p>{t("site.download.webIntro")}</p>
+        <p>{t("site.download.webMeta")}</p>
+        <Button href={appHref(locale)}>{t("site.nav.open")}</Button>
+        {web && (
+          <p style="margin-top:16px">
+            <a class="quiet-link" href={web.url}>
+              {t("site.download.archive")} · {size(web.bytes, locale)}
+            </a>
+          </p>
+        )}
+      </article>
+    </div>
+    <div class="notice">{t("site.download.signing")}</div>
+    <div class="split-section">
+      <article class="prose">
+        <h2>{t("site.download.verify")}</h2>
+        <p>{t("site.download.verifyIntro")}</p>
+        <pre><code>{`shasum -a 256 ${mac?.name||"downloaded-file.dmg"}`}</code></pre>
+        <p>{t("site.download.verifyAfter")}</p>
+        <a href={href("/docs/desktop/")}>{t("site.download.install")}</a>
+      </article>
+      <article class="prose">
+        <h2>{t("site.download.past")}</h2>
+        <p>{t("site.download.pastIntro")}</p>
+        <Button href={releasesUrl}>{t("site.download.browse")}</Button>
+      </article>
+    </div>
+    {latest && (
+      <section class="prose" style="margin-top:45px">
+        <h2>{t("site.download.files", { version: latest.tag })}</h2>
+        <ul class="asset-list">
+          {latest.assets.map((asset) => (
+            <li>
+              <a href={asset.url}>{asset.name}</a>
+              <span>{size(asset.bytes, locale)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Layout>

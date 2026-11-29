@@ -313,6 +313,7 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
         a.secondary.clone().unwrap_or_default()
     };
     let response = kittray_core::execute(Request {
+        locale: "en".into(),
         tool: tool.into(),
         op: operation.clone(),
         input,

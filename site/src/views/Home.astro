@@ -1,0 +1,281 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/widgets/Hero.astro";
+import Features from "../components/widgets/Features.astro";
+import Headline from "../components/ui/Headline.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/Icon.astro";
+import { toolData } from "../data/tools";
+import { translator, sitePath, appHref, locales, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = translator(locale),
+  href = (path: string) => sitePath(locale, path);
+const { categories, tools, operationCount } = toolData(locale);
+const imagePath = locales[locale].images;
+const previews = [
+  { id: "json", label: "JSON", alt: t("site.home.jsonAlt") },
+  { id: "qr", label: t("site.home.qr"), alt: t("site.home.qrAlt") },
+  { id: "home", label: t("site.footer.all"), alt: t("site.home.homeAlt") },
+];
+const faq = [
+  ["site.home.faqUpload", "site.home.faqUploadAnswer"],
+  ["site.home.faqOffline", "site.home.faqOfflineAnswer"],
+  ["site.home.faqFree", "site.home.faqFreeAnswer"],
+  ["site.home.faqPlatforms", "site.home.faqPlatformsAnswer"],
+] as const;
+---
+
+<Layout locale={locale}>
+  <Hero
+    tagline={t("site.home.tagline")}
+    subtitle={t("site.home.subtitle")}
+    actions={[
+      { text: t("site.nav.open"), href: appHref(locale), variant: "primary" },
+      { text: t("site.home.mac"), href: href("/download/") },
+    ]}
+  >
+    <Fragment slot="title">
+      {t("site.home.titleLead")}
+      <br />
+      <span>{t("site.home.titleAccent")}</span>
+    </Fragment>
+    <p slot="note" class="hero-note">
+      {t("site.home.note")}
+    </p>
+    <div class="terminal">
+      <div class="terminal-top">
+        <span class="terminal-dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <span class="mono">~/a-little-less-busywork</span>
+      </div>
+      <div class="terminal-body">
+        <pre><span class="comment">{t("site.home.terminalComment")}</span>
+
+<span class="prompt">$</span>{` kittray json format --text '{"hello":"world"}'`}
+<span class="result">{`{
+  "hello": "world"
+}`}</span>
+
+<span class="prompt">$</span> kittray calculator --text '0.1 + 0.2'
+<span class="result">0.3</span>
+
+<span class="prompt">$</span> kittray hash sha256 --input ideas.txt</pre>
+      </div>
+      <div class="terminal-footer">
+        <span>{t("site.home.terminalFooter")}</span>
+        <a class="quiet-link" href={href("/docs/cli/")}>
+          {t("site.home.cliGuide")}
+        </a>
+      </div>
+    </div>
+  </Hero>
+  <section class="wrap" aria-label={t("site.home.showcase")}>
+    <div class="showcase">
+      <div class="showcase-bar">
+        <span class="showcase-label">
+          <Icon name="desktop" size={18} />
+          <span>{t("site.home.workbench")}</span>
+        </span>
+        <div
+          class="showcase-tabs"
+          role="tablist"
+          aria-label={t("site.home.screenshots")}
+        >
+          {previews.map((item, index) => (
+            <button
+              role="tab"
+              id={`preview-${item.id}`}
+              aria-controls="product-preview"
+              aria-selected={index === 0 ? "true" : "false"}
+              tabindex={index === 0 ? 0 : -1}
+              data-preview={item.id}
+              data-src={`${imagePath}/workbench-${item.id}.png`}
+              data-alt={item.alt}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div id="product-preview" role="tabpanel" aria-labelledby="preview-json">
+        <img
+          id="preview-image"
+          class="showcase-image"
+          src={`${imagePath}/workbench-json.png`}
+          width="1440"
+          height="1000"
+          alt={t("site.home.jsonAlt")}
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+    <p class="showcase-caption">{t("site.home.caption")}</p>
+    <div class="facts">
+      <span>
+        <strong>{tools.length}</strong> {t("site.home.factTools")}
+      </span>
+      <span>
+        <strong>{categories.length}</strong> {t("site.home.factCategories")}
+      </span>
+      <span>
+        <strong>{operationCount}</strong> {t("site.home.factOperations")}
+      </span>
+      <span>
+        <strong>3</strong> {t("site.home.factPlatforms")}
+      </span>
+    </div>
+  </section>
+  <section class="section wrap">
+    <Headline
+      tagline={t("site.home.benefitsTag")}
+      title={t("site.home.benefitsTitle")}
+      subtitle={t("site.home.benefitsIntro")}
+    />
+    <Features
+      items={[
+        {
+          icon: "shield",
+          title: t("site.home.localTitle"),
+          description: t("site.home.localDescription"),
+        },
+        {
+          icon: "globe",
+          title: t("site.home.readyTitle"),
+          description: t("site.home.readyDescription"),
+        },
+        {
+          icon: "data",
+          title: t("site.home.trustTitle"),
+          description: t("site.home.trustDescription"),
+        },
+      ]}
+    />
+  </section>
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-top">
+        <Headline
+          tagline={t("site.home.categoriesTag")}
+          title={t("site.home.categoriesTitle")}
+          subtitle={t("site.home.categoriesIntro")}
+        />
+        <Button href={href("/tools/")} variant="link">
+          {t("site.home.explore", { count: tools.length })}
+        </Button>
+      </div>
+      <div class="category-grid">
+        {categories.map((category) => (
+          <a class="category-card" href={href(`/tools/#${category.id}`)}>
+            <Icon name={category.icon} />
+            <h3>{category.name}</h3>
+            <p>{category.description}</p>
+            <span class="category-meta">
+              {t("site.count.tools", { count: category.tools.length })}
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section wrap">
+    <Headline
+      tagline={t("site.home.platformTag")}
+      title={t("site.home.platformTitle")}
+      subtitle={t("site.home.platformIntro")}
+    />
+    <div class="platform-grid">
+      <article class="platform-card">
+        <Icon name="globe" size={28} />
+        <h3>{t("site.home.browserTitle")}</h3>
+        <p>{t("site.home.browserDescription")}</p>
+        <small>{t("site.home.browserMeta")}</small>
+        <Button href={appHref(locale)} variant="primary">
+          {t("site.nav.open")}
+        </Button>
+      </article>
+      <article class="platform-card">
+        <Icon name="terminal" size={28} />
+        <h3>{t("site.home.terminalTitle")}</h3>
+        <p>{t("site.home.terminalDescription")}</p>
+        <small>{t("site.home.terminalMeta")}</small>
+        <Button href={href("/docs/cli/")}>{t("site.home.meetCli")}</Button>
+      </article>
+      <article class="platform-card">
+        <Icon name="desktop" size={28} />
+        <h3>{t("site.home.desktopTitle")}</h3>
+        <p>{t("site.home.desktopDescription")}</p>
+        <small>macOS · Apple Silicon</small>
+        <Button href={href("/download/")}>
+          {t("site.home.desktopButton")}
+        </Button>
+      </article>
+    </div>
+  </section>
+  <section class="section wrap split-section">
+    <Headline
+      tagline={t("site.home.faqTag")}
+      title={t("site.home.faqTitle")}
+      subtitle={t("site.home.faqIntro")}
+    />
+    <div class="faq">
+      {faq.map(([question, answer]) => (
+        <details>
+          <summary>{t(question)}</summary>
+          <p>{t(answer)}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+  <section class="cta wrap">
+    <div>
+      <h2>{t("site.home.ctaTitle")}</h2>
+      <p>{t("site.home.ctaIntro")}</p>
+    </div>
+    <Button href={appHref(locale)}>{t("site.home.ctaButton")}</Button>
+  </section>
+  <script>
+    const tabs = [
+      ...document.querySelectorAll<HTMLButtonElement>("[data-preview]"),
+    ];
+    function select(tab: HTMLButtonElement) {
+      tabs.forEach((item) => {
+        item.setAttribute("aria-selected", String(item === tab));
+        item.tabIndex = item === tab ? 0 : -1;
+      });
+      const image = document.querySelector<HTMLImageElement>("#preview-image");
+      if (image) {
+        image.src = tab.dataset.src || "";
+        image.alt = tab.dataset.alt || "";
+      }
+      document
+        .querySelector("#product-preview")
+        ?.setAttribute("aria-labelledby", tab.id);
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const target =
+          event.key === "ArrowRight"
+            ? (index + 1) % tabs.length
+            : event.key === "ArrowLeft"
+              ? (index - 1 + tabs.length) % tabs.length
+              : event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? tabs.length - 1
+                  : -1;
+        if (target >= 0) {
+          event.preventDefault();
+          select(tabs[target]);
+          tabs[target].focus();
+        }
+      });
+    });
+  </script>
+</Layout>

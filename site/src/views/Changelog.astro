@@ -1,0 +1,61 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/ui/Button.astro";
+import { releases, date } from "../data/releases";
+import { releasesUrl } from "../config";
+import { locales, translator, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props,
+  t = translator(locale);
+const allNotes = import.meta.glob<Record<string, string>>(
+  "../content/releases/*.json",
+  { eager: true, import: "default" },
+);
+const notes = allNotes[`../content/releases/${locale}.json`] || {};
+---
+
+<Layout
+  locale={locale}
+  title={t("site.changelog.title")}
+  description={t("site.changelog.description")}
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">{t("site.changelog.tagline")}</p>
+      <h1>{t("site.changelog.heading")}</h1>
+      <p>{t("site.changelog.intro")}</p>
+    </header>
+    <div class="prose">
+      {releases.length ? (
+        releases.map((release) => (
+          <article class="release-item">
+            <p class="release-date">{date(release.publishedAt, locale)}</p>
+            <h2>{release.name || release.tag}</h2>
+            <p class="release-version" style="display:inline-block">
+              {release.tag}
+            </p>
+            {locale !== "en" && !notes[release.tag] && (
+              <p class="meta">{t("site.changelog.original")}</p>
+            )}
+            <div
+              class="release-body"
+              lang={notes[release.tag] ? locales[locale].htmlLang : "en"}
+            >
+              {notes[release.tag] ||
+                release.body ||
+                t("site.changelog.fallback")}
+            </div>
+            <Button href={release.url}>{t("site.changelog.open")}</Button>
+          </article>
+        ))
+      ) : (
+        <div class="notice">{t("site.changelog.empty")}</div>
+      )}
+      <p>
+        <a href={releasesUrl}>{t("site.changelog.all")}</a>
+      </p>
+    </div>
+  </div>
+</Layout>

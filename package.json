@@ -1,7 +1,7 @@
 {
   "name": "kittray",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
@@ -19,7 +19,8 @@
     "preview:site": "node scripts/serve.mjs site/dist 4321",
     "test:site": "node --test tests/releases.test.mjs && node tests/site.mjs",
     "deploy:site": "node scripts/deploy.mjs site",
-    "deploy:app": "node scripts/deploy.mjs app"
+    "deploy:app": "node scripts/deploy.mjs app",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

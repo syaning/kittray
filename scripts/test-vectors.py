@@ -23,7 +23,7 @@ case('md5 empty bytes','hash','',options={'algorithm':'md5'},text='d41d8cd98f00b
 case('base64 unicode','base64','你好',text='5L2g5aW9')
 case('base64 preserves newline','base64','hello\n',text='aGVsbG8K')
 case('strict padding','base64','aA','decode',ok=False)
-case('binary decode','base64','/w==','decode',contains='非 UTF-8')
+case('binary decode','base64','/w==','decode',contains='Non-UTF-8')
 case('json large integer','json','{"n":9007199254740993123456789}','minify',text='{"n":9007199254740993123456789}')
 case('json duplicate','json','{"a":1,"a":2}',ok=False)
 case('json nested duplicate','json','{"a":{"x":1,"x":2}}',ok=False)

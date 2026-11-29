@@ -1,0 +1,158 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import { toolData } from "../data/tools";
+import { translator, sitePath, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = translator(locale),
+  href = (path: string) => sitePath(locale, path);
+const { categories, tools, operationCount } = toolData(locale);
+---
+
+<Layout
+  locale={locale}
+  title={t("site.tools.title")}
+  description={t("site.tools.description")}
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">{t("site.tools.tagline")}</p>
+      <h1>{t("site.tools.heading")}</h1>
+      <p>
+        {t("site.tools.intro", {
+          tools: tools.length,
+          operations: operationCount,
+        })}
+      </p>
+    </header>
+    <div class="toolbar">
+      <label class="sr-only" for="tool-search">
+        {t("site.tools.search")}
+      </label>
+      <input
+        class="search-field"
+        id="tool-search"
+        type="search"
+        placeholder={t("site.tools.placeholder")}
+        autocomplete="off"
+      />
+      <p id="result-count" aria-live="polite">
+        {t("site.count.tools", { count: tools.length })}
+      </p>
+    </div>
+    <div class="filters" aria-label={t("site.tools.filter")}>
+      <button class="filter" data-category="all" aria-pressed="true">
+        {t("site.tools.title")}
+      </button>
+      {categories.map((category) => (
+        <button class="filter" data-category={category.id} aria-pressed="false">
+          {category.name}
+        </button>
+      ))}
+    </div>
+    {categories.map((category) => (
+      <section class="tools-group" id={category.id}>
+        <h2>
+          <Icon name={category.icon} />
+          {category.name}
+        </h2>
+        <div class="tool-grid">
+          {category.tools.map((tool) => (
+            <a
+              class="tool-card"
+              href={href(`/tools/${tool.id}/`)}
+              data-category={category.id}
+              data-search={tool.searchText.toLowerCase()}
+            >
+              <h3>{tool.name}</h3>
+              <p>{tool.description}</p>
+              <span class="meta">
+                {t(
+                  tool.operations.length === 1
+                    ? "site.count.operation"
+                    : "site.count.operations",
+                  { count: tool.operations.length },
+                )}{" "}
+                · {t("site.tools.available")}
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+    <p class="empty-state" id="no-results" hidden>
+      {t("site.tools.empty")}
+    </p>
+  </div>
+  <script>
+    import { normalizeLocale } from "../../../shared/i18n";
+    import { translator } from "../../../shared/i18n/site";
+    const t = translator(
+      normalizeLocale(document.documentElement.dataset.locale),
+    );
+    const search = document.querySelector<HTMLInputElement>("#tool-search");
+    const cards = [
+      ...document.querySelectorAll<HTMLAnchorElement>(".tool-card"),
+    ];
+    const filters = [
+      ...document.querySelectorAll<HTMLButtonElement>(".filter"),
+    ];
+    let category = "all";
+    function filter() {
+      const normalize = (value: string) =>
+        value
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[\s_-]+/g, "");
+      const query = normalize(search?.value.trim() || "");
+      let count = 0;
+      cards.forEach((card) => {
+        card.hidden = !(
+          (category === "all" || card.dataset.category === category) &&
+          normalize(card.dataset.search || "").includes(query)
+        );
+        if (!card.hidden) count++;
+      });
+      document
+        .querySelectorAll<HTMLElement>(".tools-group")
+        .forEach(
+          (group) =>
+            (group.hidden = ![
+              ...group.querySelectorAll<HTMLAnchorElement>(".tool-card"),
+            ].some((card) => !card.hidden)),
+        );
+      filters.forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.category === category),
+        ),
+      );
+      const label = document.querySelector("#result-count");
+      if (label)
+        label.textContent = t(
+          count === 1 ? "site.count.tool" : "site.count.tools",
+          { count },
+        );
+      const empty = document.querySelector<HTMLElement>("#no-results");
+      if (empty) empty.hidden = count !== 0;
+    }
+    search?.addEventListener("input", filter);
+    filters.forEach((button) =>
+      button.addEventListener("click", () => {
+        category = button.dataset.category || "all";
+        filter();
+      }),
+    );
+    if (
+      filters.some(
+        (button) => button.dataset.category === location.hash.slice(1),
+      )
+    ) {
+      category = location.hash.slice(1);
+      filter();
+    }
+  </script>
+</Layout>

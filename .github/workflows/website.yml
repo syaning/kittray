@@ -33,6 +33,7 @@ jobs:
           node-version: "24"
       - run: npm install --global pnpm@12.23.0
       - run: pnpm install --frozen-lockfile
+      - run: pnpm check:i18n
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown

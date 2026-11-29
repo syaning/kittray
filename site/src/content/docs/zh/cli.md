@@ -1,0 +1,62 @@
+---
+title: 命令行
+description: 把日常转换加入你的终端工作流程。
+---
+
+`kittray` 是独立的可执行文件，不依赖 Node.js、桌面应用或后台服务器。
+
+## 安装
+
+从 [GitHub Releases](https://github.com/syaning/kittray/releases) 下载对应的命令行压缩包，解压后运行 `./kittray --help`。将可执行文件放入 `PATH` 后，可以在任意目录运行 `kittray`。
+
+也可以从源码构建：
+
+```sh
+git clone https://github.com/syaning/kittray.git
+cd kittray
+cargo build --release --locked -p kittray-cli
+./target/release/kittray --help
+```
+
+## 查找工具
+
+```sh
+kittray list
+kittray describe json
+kittray json format --text '{"project":"kittray","ready":true}'
+```
+
+命令格式为 `kittray <tool> [operation]`。省略操作时使用该工具的第一个操作。`describe` 提供操作 ID、选项、默认值与输入示例。CLI 目录的原始显示文案仍为中文，工具和参数 ID 始终保持稳定。
+
+## 文件与管道
+
+```sh
+printf '%s' 'hello' | kittray base64 encode
+kittray base64 decode --input payload.b64 --output decoded.bin
+kittray hash sha256 --input archive.zip
+kittray qr text --text 'https://example.com' --format png --output qr.png
+```
+
+通过 `--text`、`--input` 或标准输入提供内容。`--input -` 显式选择标准输入。双输入工具还支持 `--secondary` 与 `--secondary-file`。
+
+## 配置选项
+
+```sh
+kittray timestamp from-unix --text 0 --unit ms --to-tz Asia/Shanghai
+kittray regex match --text 'hello 123' --set 'pattern=\d+'
+kittray data-convert --text '{"name":"kittray"}' --options '{"from":"json","to":"yaml"}'
+```
+
+可以重复使用 `--set key=value`。能解析为 JSON 的值会作为 JSON 值处理，其余值作为字符串。
+
+## 输出与退出码
+
+默认输出工具原始结果。`--output-mode json` 返回包含 `ok`、`output` 或 `error` 的结构化响应。`--output` 写入文件；覆盖已有文件需要 `--force`，输入和输出不能是同一个文件。
+
+| 退出码 | 含义           |
+| ------ | -------------- |
+| `0`    | 成功           |
+| `2`    | 参数或输入无效 |
+| `3`    | 输入输出失败   |
+
+命令行中的文件、管道摘要与 Base64 操作支持流式处理。其他工具按完整输入处理并有相应上限，详见[行为与限制](/docs/limits/)。

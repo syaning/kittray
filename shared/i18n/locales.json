@@ -1,0 +1,16 @@
+{
+  "en": {
+    "label": "English",
+    "htmlLang": "en",
+    "intl": "en-US",
+    "ogLocale": "en_US",
+    "images": "/images"
+  },
+  "zh": {
+    "label": "中文",
+    "htmlLang": "zh-CN",
+    "intl": "zh-CN",
+    "ogLocale": "zh_CN",
+    "images": "/images/zh"
+  }
+}

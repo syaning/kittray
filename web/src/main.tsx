@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Search,
@@ -53,13 +53,20 @@ import {
   type Response,
 } from "./runtime";
 import "./styles.css";
-
+import { localizedCatalog } from "../../shared/i18n/catalog";
+import { locales, isLocale } from "../../shared/i18n";
+import { useLocale } from "./i18n";
+import { translateDiagnostic } from "../../shared/i18n/diagnostics";
+import packageInfo from "../../package.json";
 type Field = {
   id: string;
   label: string;
   type: string;
   default: unknown;
-  choices?: { value: string; label: string }[];
+  choices?: {
+    value: string;
+    label: string;
+  }[];
   whenOps?: string[];
 };
 type Tool = {
@@ -67,15 +74,24 @@ type Tool = {
   category: string;
   name: string;
   description: string;
-  operations: { id: string; label: string }[];
+  operations: {
+    id: string;
+    label: string;
+  }[];
   sample: string;
   options: Field[];
   secondary: string | null;
   inputKind: string;
   keywords: string;
+  searchText: string;
 };
-type Category = { id: string; name: string; icon: string; description: string };
-const catalog = rawCatalog as unknown as {
+type Category = {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+};
+const sourceCatalog = rawCatalog as unknown as {
   categories: Category[];
   tools: Tool[];
 };
@@ -91,8 +107,8 @@ const icons: Record<string, React.ElementType> = {
   ArrowLeftRight,
   FileText,
 };
-const categoryMap = new Map(catalog.categories.map((c) => [c.id, c]));
-const toolMap = new Map(catalog.tools.map((t) => [t.id, t]));
+const categoryMap = new Map(sourceCatalog.categories.map((c) => [c.id, c]));
+const toolMap = new Map(sourceCatalog.tools.map((t) => [t.id, t]));
 function stored<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
@@ -120,6 +136,13 @@ function defaults(t: Tool) {
   return options;
 }
 function App() {
+  const { locale, setLocale, t: tx } = useLocale();
+  const catalog = useMemo(
+    () => localizedCatalog(locale) as unknown as typeof sourceCatalog,
+    [locale],
+  );
+  const categoryMap = new Map(catalog.categories.map((c) => [c.id, c]));
+  const toolMap = new Map(catalog.tools.map((t) => [t.id, t]));
   const [current, setCurrent] = useState(route);
   const [collection, setCollection] = useState("all");
   const [query, setQuery] = useState("");
@@ -281,6 +304,7 @@ function App() {
       c.fillText("Create. Convert. Simplify.", 58, 230);
       if (tool.id === "qr-read") {
         const res = await execute({
+          locale,
           tool: "qr",
           op: "text",
           input: "Hello from kittray",
@@ -334,13 +358,15 @@ function App() {
     if (tool.id === "timestamp" && operation === "to-unix")
       sampleInput = "2026-11-28T12:00:00Z";
     setInput(sampleInput);
-    setSecondary(tool.secondary || "");
+    setSecondary(
+      tool.id === "qr" ? "kittray-example-password" : tool.secondary || "",
+    );
     setFile(undefined);
   };
   const loadFile = async (f: File) => {
     invalidate();
     if (f.size > 64 * 1024 * 1024 && tool?.id !== "hash") {
-      notify("此工具的文件上限为 64 MiB");
+      notify(tx("app.fileLimit"));
       return;
     }
     setFile(f);
@@ -358,7 +384,7 @@ function App() {
         );
       } catch {
         setFile(undefined);
-        notify("文件不是有效的 UTF-8 文本，请使用字节编码或摘要工具");
+        notify(tx("app.invalidUtf8"));
       }
     }
   };
@@ -382,6 +408,7 @@ function App() {
         bytes = toBase64(await file.arrayBuffer());
       const response = await execute(
         {
+          locale,
           tool: tool.id,
           op: operation || tool.operations[0].id,
           input,
@@ -433,7 +460,7 @@ function App() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      notify("无法访问剪贴板，请在结果区选择并复制");
+      notify(tx("app.clipboardFailed"));
     }
   };
   const download = async () => {
@@ -449,9 +476,9 @@ function App() {
           text: o.text,
           binary: o.binary || null,
         });
-        if (saved) notify("已保存结果");
+        if (saved) notify(tx("app.saved"));
       } catch (e) {
-        notify("保存失败：" + String(e));
+        notify(tx("app.saveFailed") + String(e));
       }
       return;
     }
@@ -466,10 +493,13 @@ function App() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  const filter = (t: Tool) =>
-    `${t.name} ${t.id} ${t.keywords} ${t.description} ${t.operations.map((o) => o.label).join(" ")} ${categoryMap.get(t.category)?.name}`
+  const normalizeSearch = (value: string) =>
+    value
+      .normalize("NFKC")
       .toLowerCase()
-      .includes(query.toLowerCase());
+      .replace(/[\s_-]+/g, "");
+  const filter = (tool: Tool) =>
+    normalizeSearch(tool.searchText).includes(normalizeSearch(query));
   const visible = catalog.tools.filter(
     (t) =>
       filter(t) &&
@@ -490,15 +520,15 @@ function App() {
           </span>
           <span>
             kittray<span className="brand-period">.</span>
-            <small>YOUR EVERYDAY WORKBENCH</small>
+            <small>{tx("app.brandTagline")}</small>
           </span>
         </button>
         <button className="search-launch" onClick={() => setPalette(true)}>
           <Search size={16} />
-          <span>搜索工具</span>
+          <span>{tx("app.search")}</span>
           <kbd>⌘ K</kbd>
         </button>
-        <nav aria-label="工具导航">
+        <nav aria-label={tx("app.navigation")}>
           <div className="nav-main">
             <button
               className={
@@ -507,7 +537,8 @@ function App() {
               onClick={() => home()}
             >
               <Grid2X2 size={17} />
-              全部工具<span>46</span>
+              {tx("app.allTools")}
+              <span>46</span>
             </button>
             <button
               className={
@@ -518,7 +549,8 @@ function App() {
               onClick={() => home("favorites")}
             >
               <Star size={17} />
-              我的收藏<span>{favorites.length}</span>
+              {tx("app.favorites")}
+              <span>{favorites.length}</span>
             </button>
             <button
               className={
@@ -527,11 +559,12 @@ function App() {
               onClick={() => home("recent")}
             >
               <Clock size={17} />
-              最近使用
+              {tx("app.recent")}
             </button>
           </div>
           <div className="nav-caption">
-            工具分类 <span>10</span>
+            {tx("app.categories")}
+            <span>10</span>
           </div>
           {catalog.categories.map((c) => {
             const C = icons[c.icon];
@@ -579,7 +612,8 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <span className="local-dot" />
-          本地处理 · 无需上传<span className="version">v0.1.0</span>
+          {tx("app.localProcessing")}
+          <span className="version">v{packageInfo.version}</span>
         </div>
       </aside>
       <div className="main">
@@ -587,12 +621,12 @@ function App() {
           <div className="breadcrumbs">
             <button
               className="icon-button"
-              aria-label="切换侧边栏"
+              aria-label={tx("app.toggleSidebar")}
               onClick={() => setSidebar(!sidebar)}
             >
               {sidebar ? <PanelLeftClose size={18} /> : <PanelLeft size={18} />}
             </button>
-            <span>工作台</span>
+            <span>{tx("app.workbench")}</span>
             {tool && (
               <>
                 <ChevronRight size={14} />
@@ -603,20 +637,36 @@ function App() {
             )}
           </div>
           <div className="top-actions">
+            <label className="locale-control">
+              <Globe size={15} />
+              <select
+                aria-label={tx("app.language")}
+                value={locale}
+                onChange={(e) => {
+                  if (isLocale(e.target.value)) setLocale(e.target.value);
+                }}
+              >
+                {Object.entries(locales).map(([id, item]) => (
+                  <option key={id} value={id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <span className="runtime-label">
               <span />
-              {desktop ? "macOS Native" : "Rust + WebAssembly"}
+              {desktop ? tx("app.native") : "Rust + WebAssembly"}
             </span>
             <button
               className="icon-button"
-              aria-label="快捷键帮助"
+              aria-label={tx("app.shortcuts")}
               onClick={() => setHelp(true)}
             >
               <Keyboard size={18} />
             </button>
             <button
               className="icon-button"
-              aria-label="切换主题"
+              aria-label={tx("app.toggleTheme")}
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             >
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
@@ -628,15 +678,16 @@ function App() {
             <div className="home-intro">
               <div>
                 <div className="eyebrow">
-                  <span /> BUILT FOR YOUR FLOW
+                  <span /> {tx("app.flow")}
                 </div>
                 <h1>
-                  小工具，<span>大有用处。</span>
+                  {tx("app.heroLead")}
+                  <span>{tx("app.heroAccent")}</span>
                 </h1>
                 <p>
-                  从格式转换到内容整理，常用工具都在这里。
+                  {tx("app.heroIntro")}
                   <br />
-                  所有计算留在你的设备上，专注手头的工作。
+                  {tx("app.heroPrivacy")}
                 </p>
               </div>
               <div className="hero-art" aria-hidden="true">
@@ -658,41 +709,41 @@ function App() {
             <div className="quick-strip">
               <span>
                 <ShieldCheck size={17} />
-                本地优先
+                {tx("app.localFirst")}
               </span>
               <span>
                 <Globe size={17} />
-                离线可用
+                {tx("app.offline")}
               </span>
               <span>
                 <Terminal size={17} />
-                CLI · Web · Desktop
+                {tx("app.platforms")}
               </span>
-              <span className="strip-total">10 个分类，46 个工具</span>
+              <span className="strip-total">{tx("app.catalogSummary")}</span>
             </div>
             <div className="catalog-heading">
               <div>
                 <h2>
                   {collection === "favorites"
-                    ? "我的收藏"
+                    ? tx("app.favorites")
                     : collection === "recent"
-                      ? "最近使用"
-                      : categoryMap.get(collection)?.name || "探索工具"}
+                      ? tx("app.recent")
+                      : categoryMap.get(collection)?.name || tx("app.explore")}
                 </h2>
-                <span>{visible.length} 个工具，随时待命</span>
+                <span>{tx("app.toolCount", { count: visible.length })}</span>
               </div>
               <div className="catalog-search">
                 <Search size={16} />
                 <input
-                  aria-label="筛选工具"
-                  placeholder="搜索名称、功能或关键词…"
+                  aria-label={tx("app.filterTools")}
+                  placeholder={tx("app.searchPlaceholder")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
                 {query && (
                   <button
                     className="icon-button"
-                    aria-label="清除搜索"
+                    aria-label={tx("app.clearSearch")}
                     onClick={() => setQuery("")}
                   >
                     <X size={14} />
@@ -705,7 +756,7 @@ function App() {
                 className={collection === "all" ? "active" : ""}
                 onClick={() => setCollection("all")}
               >
-                全部
+                {tx("app.all")}
               </button>
               {catalog.categories.map((c) => (
                 <button
@@ -720,11 +771,9 @@ function App() {
             {visible.length === 0 ? (
               <div className="empty-state">
                 <Search size={28} />
-                <h3>这里还没有工具</h3>
+                <h3>{tx("app.emptyTitle")}</h3>
                 <p>
-                  {query
-                    ? "换一个关键词试试。"
-                    : "点击工具卡片上的星标，将常用工具收藏到这里。"}
+                  {query ? tx("app.emptySearch") : tx("app.emptyFavorites")}
                 </p>
               </div>
             ) : (
@@ -735,7 +784,12 @@ function App() {
                     <article className="tool-card" key={t.id}>
                       <button
                         className={`favorite-button ${favorites.includes(t.id) ? "saved" : ""}`}
-                        aria-label={`${favorites.includes(t.id) ? "取消收藏" : "收藏"}${t.name}`}
+                        aria-label={tx(
+                          favorites.includes(t.id)
+                            ? "app.unfavorite"
+                            : "app.favorite",
+                          { name: t.name },
+                        )}
                         onClick={() => favorite(t.id)}
                       >
                         <Star
@@ -757,7 +811,12 @@ function App() {
                         <div className="tool-card-foot">
                           <span>{categoryMap.get(t.category)?.name}</span>
                           <span className="operation-count">
-                            {t.operations.length} 项功能{" "}
+                            {tx(
+                              t.operations.length === 1
+                                ? "app.operationOne"
+                                : "app.operationOther",
+                              { count: t.operations.length },
+                            )}{" "}
                             <ChevronRight size={13} />
                           </span>
                         </div>
@@ -768,10 +827,10 @@ function App() {
               </div>
             )}
             <footer className="home-footer">
-              <span>让工具服务于工作，让时间留给创造。</span>
+              <span>{tx("app.footer")}</span>
               <span>
-                Crafted with Rust <span className="footer-dot">·</span> kittray
-                v0.1.0
+                {tx("app.crafted")} <span className="footer-dot">·</span>{" "}
+                kittray v{packageInfo.version}
               </span>
             </footer>
           </div>
@@ -787,7 +846,7 @@ function App() {
               </div>
               <button
                 className={`heading-star icon-button ${favorites.includes(tool.id) ? "saved" : ""}`}
-                aria-label="收藏当前工具"
+                aria-label={tx("app.toggleFavorite")}
                 onClick={() => favorite(tool.id)}
               >
                 <Star
@@ -815,22 +874,19 @@ function App() {
             {tool.id === "markdown" && (
               <div className="markdown-toolbar">
                 {[
-                  ["标题", "## 标题\n"],
-                  ["粗体", "**文字**"],
-                  ["斜体", "*文字*"],
-                  ["链接", "[链接文字](https://example.com)"],
-                  ["代码块", "\n```rust\n// code\n```\n"],
-                  ["列表", "\n- 项目一\n- 项目二\n"],
-                  [
-                    "表格",
-                    "\n| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |\n",
-                  ],
+                  [tx("app.markdownHeading"), tx("app.markdownHeadingText")],
+                  [tx("app.markdownBold"), tx("app.markdownBoldText")],
+                  [tx("app.markdownItalic"), tx("app.markdownItalicText")],
+                  [tx("app.markdownLink"), tx("app.markdownLinkText")],
+                  [tx("app.markdownCode"), "\n```rust\n// code\n```\n"],
+                  [tx("app.markdownList"), tx("app.markdownListText")],
+                  [tx("app.markdownTable"), tx("app.markdownTableText")],
                 ].map(([label, content]) => (
                   <button
                     key={label}
                     onClick={() => {
                       const e = document.querySelector<HTMLTextAreaElement>(
-                        'textarea[aria-label="输入内容"]',
+                        '[data-testid="tool-input"]',
                       );
                       const start = e?.selectionStart ?? input.length;
                       const end = e?.selectionEnd ?? start;
@@ -931,15 +987,15 @@ function App() {
                 <div className="panel-header">
                   <h2>
                     {tool.inputKind === "none"
-                      ? "生成设置"
+                      ? tx("app.settings")
                       : tool.inputKind === "image"
-                        ? "输入图片"
-                        : "输入"}
+                        ? tx("app.inputImage")
+                        : tx("app.input")}
                   </h2>
                   <div>
                     <button onClick={() => void sample()}>
                       <Sparkles size={14} />
-                      示例
+                      {tx("app.example")}
                     </button>
                     {tool.id === "timestamp" && (
                       <button
@@ -962,7 +1018,7 @@ function App() {
                         }}
                       >
                         <Clock size={14} />
-                        当前时间
+                        {tx("app.now")}
                       </button>
                     )}
                     <button
@@ -974,7 +1030,7 @@ function App() {
                       }}
                     >
                       <Trash2 size={14} />
-                      清空
+                      {tx("app.clear")}
                     </button>
                   </div>
                 </div>
@@ -990,11 +1046,11 @@ function App() {
                   {tool.inputKind === "none" ? (
                     <div className="generator-blank">
                       <Sparkles size={42} />
-                      <h3>创造一些新内容</h3>
+                      <h3>{tx("app.createTitle")}</h3>
                       <p>
-                        调整上方参数，点击生成。
+                        {tx("app.createIntro")}
                         <br />
-                        使用你设备上的安全随机源。
+                        {tx("app.createPrivacy")}
                       </p>
                     </div>
                   ) : tool.inputKind === "image" ? (
@@ -1003,25 +1059,28 @@ function App() {
                       onClick={() => upload.current?.click()}
                     >
                       <Upload size={32} />
-                      <strong>{file ? file.name : "点击选择或拖入图片"}</strong>
+                      <strong>
+                        {file ? file.name : tx("app.chooseImage")}
+                      </strong>
                       <span>
                         {file
                           ? `${(file.size / 1024).toFixed(1)} KiB`
-                          : "PNG、JPEG、GIF、WebP、BMP · 最大 64 MiB"}
+                          : tx("app.imageLimits")}
                       </span>
                       {file && (
                         <img
-                          alt="输入图片预览"
+                          alt={tx("app.imagePreview")}
                           src={filePreview || undefined}
                         />
                       )}
                     </button>
                   ) : (
                     <textarea
-                      aria-label="输入内容"
+                      data-testid="tool-input"
+                      aria-label={tx("app.inputContent")}
                       spellCheck={false}
                       value={input}
-                      placeholder={tool.sample || "输入或粘贴内容…"}
+                      placeholder={tool.sample || tx("app.inputPlaceholder")}
                       onChange={(e) => {
                         invalidate();
                         setInput(e.target.value);
@@ -1034,20 +1093,24 @@ function App() {
                   <div className="secondary-input">
                     <label>
                       {tool.id === "diff"
-                        ? "输入 B"
+                        ? tx("app.inputB")
                         : tool.id === "datecalc"
-                          ? "结束日期（日期间隔）"
+                          ? tx("app.endDate")
                           : tool.id === "url"
-                            ? "Query 参数 JSON 数组"
+                            ? tx("app.queryParameters")
                             : tool.id === "qr"
-                              ? "Wi-Fi 密码（仅 Wi-Fi 模式）"
-                              : "第二段输入"}
+                              ? tx("app.wifiPassword")
+                              : tx("app.secondary")}
                     </label>
                     <textarea
-                      aria-label="第二段输入"
+                      aria-label={tx("app.secondary")}
                       spellCheck={false}
                       value={secondary}
-                      placeholder={tool.secondary || ""}
+                      placeholder={
+                        tool.id === "qr"
+                          ? tx("app.wifiPassword")
+                          : tool.secondary || ""
+                      }
                       onChange={(e) => {
                         invalidate();
                         setSecondary(e.target.value);
@@ -1061,7 +1124,7 @@ function App() {
                     onClick={() => upload.current?.click()}
                   >
                     <Upload size={14} />
-                    {file ? file.name : "导入文件"}
+                    {file ? file.name : tx("app.importFile")}
                   </button>
                   <span>
                     {file
@@ -1083,7 +1146,7 @@ function App() {
               <section className="output-panel">
                 <div className="panel-header">
                   <h2>
-                    结果{" "}
+                    {tx("app.result")}{" "}
                     {result?.ok && (
                       <CheckCircle2 className="success-text" size={14} />
                     )}
@@ -1100,7 +1163,11 @@ function App() {
                         ) : (
                           <Eye size={14} />
                         )}
-                        <span>{view === "preview" ? "源码" : "预览"}</span>
+                        <span>
+                          {view === "preview"
+                            ? tx("app.source")
+                            : tx("app.preview")}
+                        </span>
                       </button>
                     )}
                     <button
@@ -1113,11 +1180,11 @@ function App() {
                       onClick={() => void copy()}
                     >
                       {copied ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copied ? "已复制" : "复制"}</span>
+                      <span>{copied ? tx("app.copied") : tx("app.copy")}</span>
                     </button>
                     <button disabled={!out} onClick={download}>
                       <Download size={14} />
-                      导出
+                      {tx("app.export")}
                     </button>
                   </div>
                 </div>
@@ -1125,19 +1192,24 @@ function App() {
                   {busy ? (
                     <div className="empty-result">
                       <LoaderCircle className="spin" size={30} />
-                      <h3>正在本地处理</h3>
+                      <h3>{tx("app.processing")}</h3>
                       <p>
                         {file && tool.id === "hash"
-                          ? `文件摘要 ${progress}%`
-                          : "首次运行正在初始化 Rust 核心…"}
+                          ? tx("app.hashProgress", { progress })
+                          : tx("app.initializing")}
                       </p>
                     </div>
                   ) : result && !result.ok ? (
                     <div className="error-box" role="alert">
                       <AlertCircle size={22} />
                       <div>
-                        <strong>无法完成处理</strong>
-                        <p>{result.error?.message}</p>
+                        <strong>{tx("app.processingFailed")}</strong>
+                        <p>
+                          {translateDiagnostic(
+                            locale,
+                            result.error?.message || "",
+                          )}
+                        </p>
                         <code>{result.error?.code}</code>
                       </div>
                     </div>
@@ -1146,7 +1218,7 @@ function App() {
                       {result?.warnings.map((w) => (
                         <div className="warning-box" key={w}>
                           <Info size={15} />
-                          {w}
+                          {translateDiagnostic(locale, w)}
                         </div>
                       ))}
                       {out.binary &&
@@ -1154,7 +1226,7 @@ function App() {
                       view === "preview" ? (
                         <div className="image-result">
                           <img
-                            alt="生成结果"
+                            alt={tx("app.generatedResult")}
                             src={`data:${out.mediaType};base64,${out.binary}`}
                           />
                           <p>{out.text}</p>
@@ -1164,13 +1236,13 @@ function App() {
                         </div>
                       ) : out.html && view === "preview" ? (
                         <iframe
-                          title="结果预览"
+                          title={tx("app.resultPreview")}
                           sandbox=""
-                          srcDoc={`<!doctype html><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font:15px/1.75 system-ui;margin:24px;color:${theme === "dark" ? "#cbd5df" : "#243340"};overflow-wrap:anywhere}pre,code{font-family:ui-monospace,monospace;white-space:pre-wrap}pre{padding:16px;border-radius:8px;background:${theme === "dark" ? "#171e27" : "#f1f4f7"}}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #68778755;padding:8px;text-align:left}.tree{margin-left:20px;border-left:1px solid #68778755;padding-left:12px}summary{cursor:pointer}.ins{background:#1c825327}.del{background:#b3484727}mark{background:#c3ad4855;color:inherit}.ln{display:inline-block;width:32px;color:#8995a2}a{color:#66bca7}</style>${out.html}`}
+                          srcDoc={`<!doctype html><html lang="${locales[locale].htmlLang}"><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font:15px/1.75 system-ui;margin:24px;color:${theme === "dark" ? "#cbd5df" : "#243340"};overflow-wrap:anywhere}pre,code{font-family:ui-monospace,monospace;white-space:pre-wrap}pre{padding:16px;border-radius:8px;background:${theme === "dark" ? "#171e27" : "#f1f4f7"}}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #68778755;padding:8px;text-align:left}.tree{margin-left:20px;border-left:1px solid #68778755;padding-left:12px}summary{cursor:pointer}.ins{background:#1c825327}.del{background:#b3484727}mark{background:#c3ad4855;color:inherit}.ln{display:inline-block;width:32px;color:#8995a2}a{color:#66bca7}</style>${out.html}`}
                         />
                       ) : (
                         <textarea
-                          aria-label="输出结果"
+                          aria-label={tx("app.outputContent")}
                           readOnly
                           spellCheck={false}
                           value={out.text}
@@ -1182,11 +1254,11 @@ function App() {
                       <span className="result-symbol">
                         <Braces size={30} />
                       </span>
-                      <h3>结果将在这里呈现</h3>
+                      <h3>{tx("app.emptyResult")}</h3>
                       <p>
-                        输入内容，选择参数，然后开始处理。
+                        {tx("app.resultIntro")}
                         <br />
-                        也可以先试试左侧的示例。
+                        {tx("app.resultExample")}
                       </p>
                     </div>
                   )}
@@ -1195,11 +1267,11 @@ function App() {
                   <span>
                     {result?.ok
                       ? `${duration.toFixed(0)} ms · ${new TextEncoder().encode(out?.text || "").length.toLocaleString()} bytes`
-                      : "等待执行"}
+                      : tx("app.waiting")}
                   </span>
                   <span>
                     <ShieldCheck size={12} />
-                    仅在本机处理
+                    {tx("app.onDevice")}
                   </span>
                 </div>
               </section>
@@ -1208,7 +1280,7 @@ function App() {
               <div className="execution-note">
                 <Terminal size={16} />
                 <span>
-                  CLI：
+                  CLI:
                   <code>
                     kittray {tool.id} {operation}
                   </code>
@@ -1225,7 +1297,7 @@ function App() {
                     }}
                   >
                     <RotateCcw size={14} />
-                    结果作为输入
+                    {tx("app.useOutput")}
                   </button>
                 )}
                 {busy ? (
@@ -1238,18 +1310,22 @@ function App() {
                     }}
                   >
                     <X size={16} />
-                    取消
+                    {tx("app.cancel")}
                   </button>
                 ) : (
                   <button
                     className="run-button"
                     aria-label={
-                      tool.inputKind === "none" ? "生成结果" : "运行工具"
+                      tool.inputKind === "none"
+                        ? tx("app.generate")
+                        : tx("app.run")
                     }
                     onClick={() => void run()}
                   >
                     <Play size={15} fill="currentColor" />
-                    {tool.inputKind === "none" ? "生成结果" : "运行工具"}
+                    {tool.inputKind === "none"
+                      ? tx("app.generate")
+                      : tx("app.run")}
                     <kbd>⌘ ↵</kbd>
                   </button>
                 )}
@@ -1258,18 +1334,18 @@ function App() {
             <div className="tool-hint">
               <Info size={15} />
               {tool.id === "jwt"
-                ? "JWT 仅解码查看，未验证签名。请勿将解码结果视为可信凭证。"
+                ? tx("app.hintJwt")
                 : tool.id === "calculator"
-                  ? "支持 + - * / % ^、括号，以及 abs / sqrt / floor / ceil / round / min / max；采用十进制定点精度。"
+                  ? tx("app.hintCalculator")
                   : tool.id === "cron"
-                    ? "请明确表达式方言。这里的 7 字段模式不包含 Quartz L / W / # 扩展。"
+                    ? tx("app.hintCron")
                     : tool.id === "image-convert"
-                      ? "JPEG 支持质量调节；WebP 使用无损编码，输出不保证一定比原图小。"
+                      ? tx("app.hintImage")
                       : tool.id === "regex"
-                        ? "采用三端一致的 Rust regex 语法；不支持环视或反向引用。"
+                        ? tx("app.hintRegex")
                         : tool.id === "units"
-                          ? "请选择同一物理维度的单位；day 与 week 表示固定时长，不是日历日期。"
-                          : "输入内容默认只保留在当前会话，不会上传或写入历史记录。"}
+                          ? tx("app.hintUnits")
+                          : tx("app.hintDefault")}
             </div>
           </div>
         )}
@@ -1283,9 +1359,9 @@ function App() {
             <div className="palette-search">
               <Search size={20} />
               <input
-                aria-label="全局搜索工具"
+                aria-label={tx("app.globalSearch")}
                 ref={search}
-                placeholder="搜索工具、算法或操作…"
+                placeholder={tx("app.palettePlaceholder")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -1335,24 +1411,27 @@ function App() {
           <div className="help-modal" onMouseDown={(e) => e.stopPropagation()}>
             <button
               className="icon-button close"
-              aria-label="关闭帮助"
+              aria-label={tx("app.closeHelp")}
               onClick={() => setHelp(false)}
             >
               <X size={19} />
             </button>
             <Keyboard size={28} />
-            <h2>更快进入工作状态</h2>
+            <h2>{tx("app.helpTitle")}</h2>
             <p>
-              <kbd>⌘ / Ctrl K</kbd>搜索全部工具
+              <kbd>⌘ / Ctrl K</kbd>
+              {tx("app.helpSearch")}
             </p>
             <p>
-              <kbd>⌘ / Ctrl Enter</kbd>运行当前工具
+              <kbd>⌘ / Ctrl Enter</kbd>
+              {tx("app.helpRun")}
             </p>
             <p>
-              <kbd>Esc</kbd>关闭弹层
+              <kbd>Esc</kbd>
+              {tx("app.helpClose")}
             </p>
             <hr />
-            <p>Rust 核心 · 10 个分类 · 46 个工具</p>
+            <p>{tx("app.helpSummary")}</p>
             <button
               className="secondary-button"
               onClick={() => {
@@ -1361,12 +1440,12 @@ function App() {
                 setSecondary("");
                 setResult(undefined);
                 setFile(undefined);
-                notify("已清除会话草稿");
+                notify(tx("app.draftsCleared"));
                 setHelp(false);
               }}
             >
               <Trash2 size={14} />
-              清除全部草稿
+              {tx("app.clearDrafts")}
             </button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 export type Request = {
+  locale?: string;
   tool: string;
   op: string;
   input: string;
@@ -80,7 +81,7 @@ export async function execute(
 export function cancel() {
   worker?.terminate();
   worker = undefined;
-  for (const p of pending.values()) p.reject(new Error("已取消任务"));
+  for (const p of pending.values()) p.reject(new Error("Task canceled"));
   pending.clear();
 }
 export function toBase64(buffer: ArrayBuffer) {

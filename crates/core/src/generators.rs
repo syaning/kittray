@@ -6,7 +6,7 @@ fn generate(r: &Request, password: bool) -> Result<Output> {
     let count = r.count(1)?;
     let length = r.n("length", if password { 20 } else { 16 });
     if !(1..=4096).contains(&length) || count * length as usize > 1_000_000 {
-        bail!("长度须为 1–4096，且总输出不超过一百万字符")
+        bail!("Length must be 1–4096 and total output must not exceed one million characters")
     }
     let mut groups: Vec<String> = vec![];
     if !r.s("charset", "").is_empty() {
@@ -31,10 +31,10 @@ fn generate(r: &Request, password: bool) -> Result<Output> {
     }
     groups.retain(|g| !g.is_empty());
     if groups.is_empty() {
-        bail!("请至少选择一个非空字符集")
+        bail!("Select at least one nonempty character set")
     }
     if password && length < (groups.len() as i64) {
-        bail!("长度不能小于所选字符集类别数")
+        bail!("Length cannot be smaller than the number of selected character classes")
     }
     let alphabet = groups
         .join("")
@@ -43,7 +43,7 @@ fn generate(r: &Request, password: bool) -> Result<Output> {
         .into_iter()
         .collect::<Vec<_>>();
     if r.b("unique", false) && (alphabet.len() as f64).powf(length as f64) < count as f64 {
-        bail!("去重数量超过候选空间")
+        bail!("Unique count exceeds the candidate space")
     }
     let mut rng = rand::rngs::OsRng;
     let mut out = vec![];
@@ -52,7 +52,7 @@ fn generate(r: &Request, password: bool) -> Result<Output> {
     while out.len() < count {
         attempts += 1;
         if attempts > count * 100 + 1000 {
-            bail!("去重采样空间过密，请减少数量")
+            bail!("Unique sampling is too dense; reduce the count")
         }
         let mut chars = vec![];
         if password {
@@ -81,13 +81,12 @@ pub fn run(r: &Request) -> Result<Output> {
                 let id = match r.s("version", "v4") {
                     "v4" => uuid::Uuid::new_v4(),
                     "v7" => {
-                        let date = r
-                            .now
-                            .as_deref()
-                            .ok_or_else(|| anyhow::anyhow!("UUID v7 需要当前时间上下文"))?;
+                        let date = r.now.as_deref().ok_or_else(|| {
+                            anyhow::anyhow!("UUID v7 requires a current-time context")
+                        })?;
                         let d = chrono::DateTime::parse_from_rfc3339(date)?;
                         if d.timestamp() < 0 {
-                            bail!("UUID v7 不支持 epoch 之前的时间")
+                            bail!("UUID v7 does not support times before the epoch")
                         };
                         uuid::Uuid::new_v7(uuid::Timestamp::from_unix(
                             uuid::NoContext,
@@ -95,7 +94,7 @@ pub fn run(r: &Request) -> Result<Output> {
                             d.timestamp_subsec_nanos(),
                         ))
                     }
-                    _ => bail!("UUID 版本应为 v4 / v7"),
+                    _ => bail!("UUID version must be v4 / v7"),
                 };
                 let mut s = if r.b("hyphens", true) {
                     id.hyphenated().to_string()
@@ -116,10 +115,10 @@ pub fn run(r: &Request) -> Result<Output> {
                 let min = r.s("min", "0").parse::<i64>()?;
                 let max = r.s("max", "100").parse::<i64>()?;
                 if min > max {
-                    bail!("最小值不能大于最大值")
+                    bail!("Minimum cannot exceed maximum")
                 };
                 if r.b("unique", false) && count as i128 > (max as i128 - min as i128 + 1) {
-                    bail!("去重数量超过整数范围")
+                    bail!("Unique count exceeds the integer range")
                 };
                 let mut rng = rand::rngs::OsRng;
                 let values = if r.b("unique", false) {
@@ -159,7 +158,7 @@ pub fn run(r: &Request) -> Result<Output> {
             let count = r.count(3)?.min(100);
             let length = r.n("length", 120);
             if !(1..=10000).contains(&length) {
-                bail!("段落长度必须为 1–10000")
+                bail!("Paragraph length must be 1–10000")
             };
             let source = if r.s("language", "zh") == "en" {
                 "The best tools make everyday work feel effortless. Create something useful, keep it simple, and leave room for the next idea. "
@@ -176,7 +175,16 @@ pub fn run(r: &Request) -> Result<Output> {
                 (0..count)
                     .map(|i| {
                         if markdown {
-                            format!("## 段落 {}\n\n{}", i + 1, text)
+                            format!(
+                                "## {} {}\n\n{}",
+                                if r.s("language", "en") == "zh" {
+                                    "段落"
+                                } else {
+                                    "Paragraph"
+                                },
+                                i + 1,
+                                text
+                            )
                         } else {
                             text.clone()
                         }

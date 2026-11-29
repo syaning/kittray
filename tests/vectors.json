@@ -1550,7 +1550,7 @@
       "now": "2026-11-28T12:00:00Z"
     },
     "ok": true,
-    "contains": "非 UTF-8"
+    "contains": "Non-UTF-8"
   },
   {
     "name": "json large integer",

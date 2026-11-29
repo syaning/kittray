@@ -25,3 +25,4 @@ const manifest = require.resolve("astro/package.json");
 const metadata = JSON.parse(readFileSync(manifest, "utf8"));
 const cli = resolve(dirname(manifest), metadata.bin.astro);
 run([cli, task, ...(task === "dev" ? ["--host", "127.0.0.1"] : [])], cwd);
+if (task === "build") run([resolve(root, "scripts/finish-site.mjs")], root);

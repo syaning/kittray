@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/ui/Button.astro";
+import { translator, sitePath, type Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props,
+  t = translator(locale);
+---
+
+<Layout locale={locale} title={t("site.notFound.title")} noindex>
+  <section class="wrap section content-bottom">
+    <div class="page-intro">
+      <p class="eyebrow">{t("site.notFound.title")}</p>
+      <h1>{t("site.notFound.heading")}</h1>
+      <p>{t("site.notFound.intro")}</p>
+    </div>
+    <div class="hero-actions">
+      <Button href={sitePath(locale, "/tools/")} variant="primary">
+        {t("site.notFound.explore")}
+      </Button>
+      <Button href={sitePath(locale, "/")}>{t("site.notFound.home")}</Button>
+    </div>
+  </section>
+</Layout>

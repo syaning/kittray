@@ -15,21 +15,20 @@ pub fn run(r: &Request) -> Result<Output> {
                 "query" => {
                     let v: Value = serde_json::from_str(&r.secondary)?;
                     let pairs = v.as_array().ok_or_else(|| {
-                        anyhow::anyhow!("参数请输入 [[\"key\",\"value\"]] 数组以保留重复键")
+                        anyhow::anyhow!("Enter parameters as a [[\"key\",\"value\"]] array to preserve duplicate keys")
                     })?;
                     u.set_query(None);
                     {
                         let mut q = u.query_pairs_mut();
                         for p in pairs {
-                            let a = p
-                                .as_array()
-                                .filter(|a| a.len() == 2)
-                                .ok_or_else(|| anyhow::anyhow!("每项必须包含键和值"))?;
+                            let a = p.as_array().filter(|a| a.len() == 2).ok_or_else(|| {
+                                anyhow::anyhow!("Each item must contain a key and a value")
+                            })?;
                             q.append_pair(
                                 a[0].as_str()
-                                    .ok_or_else(|| anyhow::anyhow!("键须为字符串"))?,
+                                    .ok_or_else(|| anyhow::anyhow!("Keys must be strings"))?,
                                 a[1].as_str()
-                                    .ok_or_else(|| anyhow::anyhow!("值须为字符串"))?,
+                                    .ok_or_else(|| anyhow::anyhow!("Values must be strings"))?,
                             );
                         }
                     }
@@ -38,7 +37,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 "build" => {
                     if !r.s("scheme", "").is_empty() {
                         u.set_scheme(r.s("scheme", ""))
-                            .map_err(|_| anyhow::anyhow!("无效协议"))?;
+                            .map_err(|_| anyhow::anyhow!("Invalid scheme"))?;
                     }
                     if !r.s("host", "").is_empty() {
                         u.set_host(Some(r.s("host", "")))?;
@@ -51,7 +50,7 @@ pub fn run(r: &Request) -> Result<Output> {
                     }
                     if !r.s("port", "").is_empty() {
                         u.set_port(Some(r.s("port", "").parse()?))
-                            .map_err(|_| anyhow::anyhow!("无效端口"))?;
+                            .map_err(|_| anyhow::anyhow!("Invalid port"))?;
                     }
                     Ok(Output::text(u.to_string()))
                 }
@@ -61,7 +60,7 @@ pub fn run(r: &Request) -> Result<Output> {
         "jwt" => {
             let parts = r.input.trim().split('.').collect::<Vec<_>>();
             if parts.len() != 3 {
-                bail!("JWT 应由三段 Base64URL 内容组成")
+                bail!("JWT must contain three Base64URL segments")
             };
             let decode = |s: &str| -> Result<Value> {
                 let bytes = URL_SAFE_NO_PAD.decode(s).or_else(|_| URL_SAFE.decode(s))?;
@@ -81,7 +80,7 @@ pub fn run(r: &Request) -> Result<Output> {
                 }
             }
             Ok(Output::json(
-                json!({"signatureVerified":false,"status":"未验证签名，仅查看内容","header":header,"payload":payload,"times":times}),
+                json!({"signatureVerified":false,"status":"Signature not verified; content inspection only","header":header,"payload":payload,"times":times}),
             ))
         }
         "ip" => {
@@ -119,11 +118,19 @@ pub fn run(r: &Request) -> Result<Output> {
                 let status = http::StatusCode::from_u16(n)?;
                 if let Some(reason) = status.canonical_reason() {
                     {
-                        rows.push(json!({"code":n,"reason":reason,"category":match n/100{1=>"信息响应",2=>"成功",3=>"重定向",4=>"客户端错误",_=>"服务端错误"},"description":match n{200=>"请求成功",201=>"资源已创建",204=>"成功，无响应内容",301=>"永久重定向",302=>"临时重定向",304=>"可使用缓存内容",400=>"请求语法或参数有误",401=>"需要身份认证",403=>"拒绝访问",404=>"资源不存在",409=>"资源状态冲突",422=>"内容无法处理",429=>"请求过于频繁",500=>"服务端内部错误",502=>"网关收到无效响应",503=>"服务暂时不可用",504=>"网关等待上游超时",_=>reason}}))
+                        rows.push(json!({"code":n,"reason":reason,"category":match n/100{1=>"Informational",2=>"Success",3=>"Redirection",4=>"Client error",_=>"Server error"},"description":match n{200=>"Request succeeded",201=>"Resource created",204=>"Success with no response content",301=>"Permanent redirect",302=>"Temporary redirect",304=>"Cached content may be used",400=>"Invalid request syntax or parameters",401=>"Authentication required",403=>"Access denied",404=>"Resource not found",409=>"Resource state conflict",422=>"Content cannot be processed",429=>"Too many requests",500=>"Internal server error",502=>"Invalid response from upstream",503=>"Service temporarily unavailable",504=>"Upstream response timed out",_=>reason}}))
                     }
                 }
             }
-            rows.retain(|row| q.is_empty() || row.to_string().to_lowercase().contains(&q));
+            rows.retain(|row| {
+                q.is_empty()
+                    || row.to_string().to_lowercase().contains(&q)
+                    || ["category", "description"].iter().any(|key| {
+                        row[*key]
+                            .as_str()
+                            .is_some_and(|value| crate::i18n::matches_message(value, &q))
+                    })
+            });
             Ok(Output::json(json!(rows)))
         }
         "mime" => {
