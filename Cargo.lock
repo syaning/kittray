@@ -2494,7 +2494,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2507,7 +2507,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ammonia",
  "anyhow",
@@ -2548,7 +2548,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-desktop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -2561,7 +2561,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-wasm"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "kittray-core",
  "serde_json",

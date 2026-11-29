@@ -350,3 +350,11 @@ The website and graphical applications default to English and support Simplified
 English website pages keep the existing root URLs. Other locales use a locale prefix, starting with `/zh/`. One route generator and shared views render every language, including localized documentation, canonical URLs, alternate-language links, Open Graph locale metadata, and sitemap alternates. Language selection preserves the current page. Tool links carry an explicit `lang` query parameter across the two origins.
 
 The application uses query parameter, saved preference, then English in that order. Browser language does not override this default. Changing language preserves tools, operations, inputs, parameters, favorites, and existing results; it does not rerun computations. Both language packs are bundled for offline switching. User text, machine IDs, numeric values, binary data, and intentional Chinese output are not translated. Unknown third-party errors retain their original diagnostics. Contributor details and extension steps are documented in `docs/i18n.md`.
+
+## 13. Settings and personal tool discovery
+
+The browser and desktop applications share a top-bar Settings dialog with Appearance and Language sections. Theme cards preview light and dark modes; the language menu uses the shared locale registry. Preferences take effect immediately, persist locally, and retain existing storage keys during upgrades. Settings do not rerun tools or clear inputs and results. Command/Ctrl + comma opens the panel; native dialog behavior provides modality, keyboard access, Escape dismissal, and focus return.
+
+Section definitions and controls are isolated from the workbench, and typed preference definitions validate stored values. Additional settings can be added to the section registry and control map without changing tool implementations. Extension details are in `docs/settings.md`.
+
+All tools remain discoverable by default. Categories and global search cover the complete catalog; Favorites is the personal selection. Individual visibility switches are deferred because maintaining another list would add setup work and could obscure newly added tools. If catalog growth justifies further customization, first consider a default start view and favorite ordering. Future installable plugins may have separate enablement controls.

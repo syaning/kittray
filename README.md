@@ -1,6 +1,6 @@
 # kittray
 
-A local-first developer and office toolbox built with Rust. Version 0.2.0 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
+A local-first developer and office toolbox built with Rust. Version 0.3.0 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
 
 The name combines **kit** and **tray**: everyday tools kept within reach.
 
@@ -12,6 +12,7 @@ The name combines **kit** and **tray**: everyday tools kept within reach.
 - **Local processing:** no account, application backend, input uploads, or telemetry. The web app works offline after its application resources have been cached.
 - **Shared interface:** search, categories, favorites, recent tools, session drafts, examples, copy, export, themes, and responsive layouts.
 - **English and Chinese:** the website and graphical apps default to English and include a language selector. Tool IDs, option values, inputs, and functional Unicode samples remain unchanged.
+- **Personal settings:** open Settings from the app's top bar or Command/Ctrl + comma to choose light or dark appearance and interface language. Preferences apply immediately, persist locally, and work offline. See [docs/settings.md](docs/settings.md) for extension and tool-discovery decisions.
 
 ## Tools
 
@@ -151,13 +152,13 @@ The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI
 
 | Artifact                                           | Purpose                                            |
 | -------------------------------------------------- | -------------------------------------------------- |
-| `kittray` / `kittray-cli-0.2.0-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
-| `kittray_0.2.0_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
-| `kittray_0.2.0_aarch64.app.zip`                    | macOS application archive                          |
-| `kittray-web-0.2.0.zip`                            | Static web app with a local launcher               |
+| `kittray` / `kittray-cli-0.3.0-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
+| `kittray_0.3.0_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
+| `kittray_0.3.0_aarch64.app.zip`                    | macOS application archive                          |
+| `kittray-web-0.3.0.zip`                            | Static web app with a local launcher               |
 | `SHA256SUMS` / `release-manifest.json`             | File checksums and release metadata                |
 
-Version 0.2.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
+Version 0.3.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
 
 ## Behavior and limits
 

@@ -31,6 +31,22 @@ try {
       locale: "zh-CN",
     });
     const page = await context.newPage();
+    const settingsButton = page.locator('button[aria-controls="app-settings"]');
+    const settings = page.locator("#app-settings");
+    async function openSettings() {
+      if (!(await settings.isVisible())) await settingsButton.click();
+      await expect(settings).toBeVisible();
+    }
+    async function closeSettings() {
+      await settings.locator(".settings-header button").click();
+      await expect(settings).not.toBeVisible();
+      await expect(settingsButton).toBeFocused();
+    }
+    async function setLanguage(value) {
+      await openSettings();
+      await settings.locator("select").selectOption(value);
+      await closeSettings();
+    }
     const errors = [],
       external = [];
     const shot = (name) =>
@@ -52,7 +68,15 @@ try {
     );
     await page.goto(origin);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator(".locale-control select")).toHaveValue("en");
+    await openSettings();
+    await expect(settings.locator("select")).toHaveValue("en");
+    await expect(
+      settings.getByRole("radio", {
+        name: translator("en")("app.settingsDark"),
+        exact: true,
+      }),
+    ).toBeChecked();
+    await closeSettings();
     await page.goto(appUrl(origin, locale));
     await expect(page.locator("html")).toHaveAttribute(
       "lang",
@@ -114,7 +138,7 @@ try {
       localStorage.getItem("favorites"),
     );
     const other = Object.keys(locales).find((id) => id !== locale);
-    await page.locator(".locale-control select").selectOption(other);
+    await setLanguage(other);
     const ot = translator(other);
     await expect(
       page.getByRole("heading", { name: ot("tool.json.name"), exact: true }),
@@ -136,10 +160,14 @@ try {
       /你好 & English/,
     );
     await page.reload();
-    await expect(page.locator(".locale-control select")).toHaveValue(other);
+    await openSettings();
+    await expect(settings.locator("select")).toHaveValue(other);
+    await closeSettings();
     await page.goto(`${origin}/#/tools/json`);
-    await expect(page.locator(".locale-control select")).toHaveValue(other);
-    await page.locator(".locale-control select").selectOption(locale);
+    await openSettings();
+    await expect(settings.locator("select")).toHaveValue(other);
+    await closeSettings();
+    await setLanguage(locale);
     let operations = 0;
     for (const tool of catalog.tools) {
       await page.goto(appUrl(origin, locale, tool.id));
@@ -219,21 +247,76 @@ try {
         "core.division_by_zero_or_value_out_of_range"
       ],
     );
-    await page.locator(".locale-control select").selectOption(other);
+    await setLanguage(other);
     await expect(page.getByRole("alert")).toContainText(
       read(`shared/i18n/locales/${other}/core.json`)[
         "core.division_by_zero_or_value_out_of_range"
       ],
     );
     await expect(page.getByLabel(ot("app.inputContent"))).toHaveValue("1/0");
-    await page.locator(".locale-control select").selectOption(locale);
+    await setLanguage(locale);
     await page.goto(appUrl(origin, locale));
     await page.getByLabel(t("app.filterTools")).fill("sha256");
     await expect(page.locator(".tool-card")).toHaveCount(2);
     await page.getByLabel(t("app.filterTools")).fill("");
+    // Preferences update in place without rerunning the active tool.
+    await page.goto(appUrl(origin, locale, "json"));
     await page
-      .getByRole("button", { name: t("app.toggleTheme"), exact: true })
+      .getByLabel(t("app.inputContent"))
+      .fill('{"keep":9007199254740993}');
+    await page.getByRole("button", { name: t("app.run"), exact: true }).click();
+    await expect(page.locator(".success-text")).toBeVisible();
+    const output = await page.getByLabel(t("app.outputContent")).inputValue();
+    await openSettings();
+    await expect(settings).toHaveAccessibleName(t("app.settings"));
+    await settings
+      .getByRole("radio", { name: t("app.settingsLight"), exact: true })
+      .check();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.keyboard.press("Control+Enter");
+    await expect(page.getByLabel(t("app.outputContent"))).toHaveValue(output);
+    for (let n = 0; n < 6; n++) {
+      await page.keyboard.press("Tab");
+      expect(
+        await page.evaluate(
+          () =>
+            document.activeElement === document.body ||
+            document.activeElement?.closest("dialog")?.id === "app-settings",
+        ),
+      ).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(settings).not.toBeVisible();
+    await expect(settingsButton).toBeFocused();
+    await expect(page.getByLabel(t("app.inputContent"))).toHaveValue(
+      '{"keep":9007199254740993}',
+    );
+    await expect(page.getByLabel(t("app.outputContent"))).toHaveValue(output);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await settingsButton.focus();
+    await page.keyboard.press("Control+,");
+    await expect(settings).toBeVisible();
+    await expect(
+      settings.getByRole("radio", {
+        name: t("app.settingsLight"),
+        exact: true,
+      }),
+    ).toBeChecked();
+    await closeSettings();
+    await page.goto(appUrl(origin, locale));
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: new RegExp(t("app.favorites")) })
       .click();
+    await expect(page.locator(".tool-card")).toHaveCount(
+      JSON.parse(favorites).length,
+    );
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: new RegExp(t("app.allTools")) })
+      .click();
+    await expect(page.locator(".tool-card")).toHaveCount(46);
     for (const width of [390, 360]) {
       await page.setViewportSize({ width, height: 844 });
       expect(
@@ -241,7 +324,38 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      await expect(page.locator(".locale-control select")).toBeVisible();
+      await expect(settingsButton).toBeVisible();
+      await page
+        .locator(".category-chips")
+        .getByRole("button", { name: t("app.favorites"), exact: true })
+        .click();
+      await expect(page.locator(".tool-card")).toHaveCount(
+        JSON.parse(favorites).length,
+      );
+      await page
+        .locator(".category-chips")
+        .getByRole("button", { name: t("app.all"), exact: true })
+        .click();
+      await expect(page.locator(".tool-card")).toHaveCount(46);
+      await openSettings();
+      await expect(
+        settings.getByRole("radio", {
+          name: t("app.settingsLight"),
+          exact: true,
+        }),
+      ).toBeChecked();
+      await settings
+        .getByRole("radio", { name: t("app.settingsDark"), exact: true })
+        .check();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await page.screenshot({ path: shot(`settings-mobile-${width}`) });
+      await settings
+        .getByRole("radio", { name: t("app.settingsLight"), exact: true })
+        .check();
+      const rect = await settings.boundingBox();
+      expect(rect.x).toBeGreaterThanOrEqual(0);
+      expect(rect.x + rect.width).toBeLessThanOrEqual(width);
+      await closeSettings();
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: shot("mobile") });
@@ -263,7 +377,13 @@ try {
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator(".tool-card")).toHaveCount(46);
-    await page.locator(".locale-control select").selectOption(other);
+    await setLanguage(other);
+    await openSettings();
+    await settings
+      .getByRole("radio", { name: ot("app.settingsDark"), exact: true })
+      .check();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await closeSettings();
     await expect(page.locator("html")).toHaveAttribute(
       "lang",
       locales[other].htmlLang,
@@ -288,6 +408,10 @@ try {
       offline: true,
       mobile: true,
       download: true,
+      settings: true,
+      themePersistence: true,
+      focusRestoration: true,
+      favoritesFilter: true,
     });
     console.log(
       `${locale}: ${operations} UI operations, language switching, retained input, exports, mobile and offline checks passed.`,

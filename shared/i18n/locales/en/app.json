@@ -48,7 +48,7 @@
   "app.markdownLinkText": "[link text](https://example.com)",
   "app.markdownListText": "\n- Item one\n- Item two\n",
   "app.markdownTableText": "\n| Column one | Column two |\n| --- | --- |\n| Content | Content |\n",
-  "app.settings": "Generation settings",
+  "app.generationSettings": "Generation settings",
   "app.inputImage": "Input image",
   "app.input": "Input",
   "app.example": "Example",
@@ -116,5 +116,16 @@
   "app.brandTagline": "YOUR EVERYDAY WORKBENCH",
   "app.flow": "BUILT FOR YOUR FLOW",
   "app.crafted": "Crafted with Rust",
-  "app.native": "macOS Native"
+  "app.native": "macOS Native",
+  "app.settings": "Settings",
+  "app.settingsClose": "Close settings",
+  "app.settingsIntro": "Make this workbench feel like yours.",
+  "app.settingsAppearance": "Appearance",
+  "app.settingsTheme": "Color theme",
+  "app.settingsThemeDescription": "Choose a comfortable look for your workspace.",
+  "app.settingsLight": "Light",
+  "app.settingsDark": "Dark",
+  "app.settingsLanguageLabel": "Interface language",
+  "app.settingsLanguageDescription": "Tool inputs and existing results stay as they are.",
+  "app.settingsSaved": "Changes apply immediately and are saved on this device."
 }

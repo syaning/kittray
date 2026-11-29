@@ -48,7 +48,7 @@
   "app.markdownLinkText": "[链接文字](https://example.com)",
   "app.markdownListText": "\n- 项目一\n- 项目二\n",
   "app.markdownTableText": "\n| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |\n",
-  "app.settings": "生成设置",
+  "app.generationSettings": "生成设置",
   "app.inputImage": "输入图片",
   "app.input": "输入",
   "app.example": "示例",
@@ -116,5 +116,16 @@
   "app.brandTagline": "你的日常工具台",
   "app.flow": "为你的工作流而生",
   "app.crafted": "使用 Rust 构建",
-  "app.native": "macOS 原生"
+  "app.native": "macOS 原生",
+  "app.settings": "设置",
+  "app.settingsClose": "关闭设置",
+  "app.settingsIntro": "让工具台更符合你的使用习惯。",
+  "app.settingsAppearance": "外观",
+  "app.settingsTheme": "颜色主题",
+  "app.settingsThemeDescription": "为工作台选择舒适的浅色或深色外观。",
+  "app.settingsLight": "浅色",
+  "app.settingsDark": "深色",
+  "app.settingsLanguageLabel": "界面语言",
+  "app.settingsLanguageDescription": "切换语言会保留工具输入和已有结果。",
+  "app.settingsSaved": "更改立即生效，并保存在当前设备上。"
 }

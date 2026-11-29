@@ -13,9 +13,15 @@ The website and application are separate static deployments. The project website
 
 ## Language selection
 
-English is the default. Use the header language selector to switch to Chinese. The app remembers your preference; an explicit `?lang=en` or `?lang=zh` in a link takes precedence. Website links pass their language to the tool app.
+English is the default. Open **Settings** in the top bar and use **Interface language** to switch to Chinese. The app remembers your preference; an explicit `?lang=en` or `?lang=zh` in a link takes precedence. Website links pass their language to the tool app.
 
 Switching language keeps your current tool, operation, input, parameters, favorites, and result. It does not rerun generators or rewrite user content. Outputs use the language selected when you run the tool.
+
+## Appearance and personal tools
+
+Settings also includes **Light** and **Dark** color themes, with an immediate preview and local persistence. Use Command/Ctrl + comma to open Settings, and Escape or the Close button to dismiss it. Both appearance and language preferences work offline.
+
+All tools are available by default. Use **Favorites** for your personal list, or browse and search the full catalog when you need another tool. Changing preferences does not hide tools.
 
 ## Offline use
 

@@ -23,8 +23,7 @@ import {
   Play,
   Check,
   X,
-  Sun,
-  Moon,
+  Settings2,
   Grid2X2,
   Plus,
   RotateCcw,
@@ -54,8 +53,10 @@ import {
 } from "./runtime";
 import "./styles.css";
 import { localizedCatalog } from "../../shared/i18n/catalog";
-import { locales, isLocale } from "../../shared/i18n";
+import { locales } from "../../shared/i18n";
 import { useLocale } from "./i18n";
+import { useTheme } from "./preferences";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { translateDiagnostic } from "../../shared/i18n/diagnostics";
 import packageInfo from "../../package.json";
 type Field = {
@@ -146,7 +147,8 @@ function App() {
   const [current, setCurrent] = useState(route);
   const [collection, setCollection] = useState("all");
   const [query, setQuery] = useState("");
-  const [theme, setTheme] = useState(stored("theme", "dark"));
+  const [theme, setTheme] = useTheme();
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(
     stored("favorites", ["json", "base64", "timestamp", "hash"]),
   );
@@ -199,10 +201,6 @@ function App() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    save("theme", theme);
-  }, [theme]);
-  useEffect(() => {
     save("favorites", favorites);
   }, [favorites]);
   useEffect(() => {
@@ -241,6 +239,14 @@ function App() {
   }, [input, secondary, operation, options]);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || document.querySelector("#app-settings[open]"))
+        return;
+      if ((e.metaKey || e.ctrlKey) && e.key === ",") {
+        e.preventDefault();
+        setPalette(false);
+        setHelp(false);
+        setSettingsOpen(true);
+      }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         setPalette((p) => !p);
@@ -441,6 +447,8 @@ function App() {
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        if (e.defaultPrevented || document.querySelector("#app-settings[open]"))
+          return;
         e.preventDefault();
         void run();
       }
@@ -637,22 +645,6 @@ function App() {
             )}
           </div>
           <div className="top-actions">
-            <label className="locale-control">
-              <Globe size={15} />
-              <select
-                aria-label={tx("app.language")}
-                value={locale}
-                onChange={(e) => {
-                  if (isLocale(e.target.value)) setLocale(e.target.value);
-                }}
-              >
-                {Object.entries(locales).map(([id, item]) => (
-                  <option key={id} value={id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
             <span className="runtime-label">
               <span />
               {desktop ? tx("app.native") : "Rust + WebAssembly"}
@@ -666,10 +658,13 @@ function App() {
             </button>
             <button
               className="icon-button"
-              aria-label={tx("app.toggleTheme")}
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label={tx("app.settings")}
+              title={tx("app.settings")}
+              aria-haspopup="dialog"
+              aria-controls="app-settings"
+              onClick={() => setSettingsOpen(true)}
             >
-              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              <Settings2 size={18} />
             </button>
           </div>
         </header>
@@ -757,6 +752,13 @@ function App() {
                 onClick={() => setCollection("all")}
               >
                 {tx("app.all")}
+              </button>
+              <button
+                className={collection === "favorites" ? "active" : ""}
+                onClick={() => setCollection("favorites")}
+              >
+                <Star size={14} />
+                {tx("app.favorites")}
               </button>
               {catalog.categories.map((c) => (
                 <button
@@ -987,7 +989,7 @@ function App() {
                 <div className="panel-header">
                   <h2>
                     {tool.inputKind === "none"
-                      ? tx("app.settings")
+                      ? tx("app.generationSettings")
                       : tool.inputKind === "image"
                         ? tx("app.inputImage")
                         : tx("app.input")}
@@ -1350,6 +1352,14 @@ function App() {
           </div>
         )}
       </div>
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        locale={locale}
+        onLocaleChange={setLocale}
+        theme={theme}
+        onThemeChange={setTheme}
+      />
       {palette && (
         <div className="modal-backdrop" onMouseDown={() => setPalette(false)}>
           <div
@@ -1425,6 +1435,10 @@ function App() {
             <p>
               <kbd>⌘ / Ctrl Enter</kbd>
               {tx("app.helpRun")}
+            </p>
+            <p>
+              <kbd>⌘ / Ctrl ,</kbd>
+              {tx("app.settings")}
             </p>
             <p>
               <kbd>Esc</kbd>
