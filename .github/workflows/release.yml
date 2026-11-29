@@ -46,10 +46,10 @@ jobs:
           if (process.env.RELEASE_TAG !== `v${version}`) throw new Error('Tag must match package.json version');
           NODE
       - run: cargo install wasm-bindgen-cli --version 0.2.100 --locked --root .tools
+      - run: pnpm build:web
       - run: cargo test --workspace --locked
       - run: pnpm build:cli
       - run: python3 tests/cli.py
-      - run: pnpm build:web
       - run: pnpm build:desktop
       - run: pnpm release
       - name: Publish verified packages to GitHub Releases
