@@ -79,7 +79,7 @@ The web app needs a complete first load before offline use. Its service worker c
 Prerequisites:
 
 - Rust stable and the `wasm32-unknown-unknown` target. This version was verified with Rust 1.97.1.
-- Node.js 20.19+ or 22.12+ and pnpm as pinned in `package.json`.
+- Node.js 24.22 or later in the Node.js 24 release line, and pnpm as pinned in `package.json`. The website and Cloudflare CLI use this runtime.
 - Python 3 for fixture generation, CLI tests, web archive packaging, and the standalone web launcher.
 - Platform build tools. macOS requires Xcode Command Line Tools; desktop packaging uses Tauri 2.
 
@@ -123,6 +123,23 @@ pnpm test:web              # Requires pnpm preview and local Google Chrome.
 - Browser tests run the shared vectors and all 96 UI operations, and verify exports, responsive layout, offline use, and legacy cache cleanup.
 - Reports and screenshots are written to `artifacts/` and are excluded from source control.
 
+## Project website
+
+The English project website uses Astro with customized AstroWind components. It includes the product homepage, 46 tool detail pages, searchable categories, documentation, downloads, changelog, and privacy information. The existing React / WASM application is deployed separately.
+
+```sh
+pnpm dev:site              # Website development on port 4321.
+pnpm check:site
+pnpm build:site
+pnpm preview:site          # Serve the built website on port 4321.
+pnpm preview               # Serve the tool app on port 4173.
+pnpm test:site             # Requires both preview servers and Chrome.
+```
+
+Downloads link directly to uploaded assets from published stable GitHub Releases. Drafts, prereleases, and unfinished uploads are excluded. Release information is fetched during the website build; an unpublished state is shown when no release exists.
+
+The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI. `pnpm deploy:app` publishes the app; `SITE_URL` and `PUBLIC_APP_URL` must be set to the actual HTTPS origins before `pnpm deploy:site`. See [site/DEPLOYMENT.md](site/DEPLOYMENT.md) for first deployment, GitHub Actions setup, release publishing, and custom domains. See [site/TEMPLATE.md](site/TEMPLATE.md) for template provenance and licensing.
+
 ## Build artifacts
 
 `pnpm release` collects locally built artifacts in `artifacts/release/`. Build CLI, web, and desktop first.
@@ -157,6 +174,8 @@ crates/cli/        Standalone command-line application
 crates/wasm/       WebAssembly bindings for browser workers
 apps/desktop/     Tauri host and native copy / save adapters
 web/              Shared React / TypeScript interface
+site/             Astro project website and documentation
+.github/          Website verification, deployment, and release workflows
 catalog.json      Categories, operations, options, and examples
 scripts/          Build, packaging, catalog, and license helpers
 tests/            Shared vectors and cross-platform verification

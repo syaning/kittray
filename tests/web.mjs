@@ -7,7 +7,11 @@ const vectors = JSON.parse(
   readFileSync(new URL("./vectors.json", import.meta.url)),
 );
 mkdirSync("artifacts/screenshots", { recursive: true });
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(
+  process.env.PLAYWRIGHT_BROWSER_CHANNEL === "chromium"
+    ? { headless: true }
+    : { channel: "chrome", headless: true },
+);
 const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
   acceptDownloads: true,

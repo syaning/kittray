@@ -1,0 +1,140 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Button from "../../components/ui/Button.astro";
+import Icon from "../../components/Icon.astro";
+import { latest, size, date } from "../../data/releases";
+import { releasesUrl, appUrl } from "../../config";
+const mac = latest?.assets.find((asset) => asset.name.endsWith(".dmg"));
+const cli = latest?.assets.find((asset) =>
+  /^kittray-cli-.*\.tar\.gz$/.test(asset.name),
+);
+const web = latest?.assets.find((asset) =>
+  /^kittray-web-.*\.zip$/.test(asset.name),
+);
+const checksums = latest?.assets.find((asset) => asset.name === "SHA256SUMS");
+---
+
+<Layout
+  title="Download"
+  description="Download kittray for macOS and the standalone CLI from GitHub Releases, or open the local-first web app."
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">Your tools, close by</p>
+      <h1>Make yourself at home.</h1>
+      <p>
+        Use kittray in the browser, keep it on your desktop, or bring it into
+        your terminal. All downloads are hosted on GitHub Releases.
+      </p>
+    </header>
+    {latest ? (
+      <div class="release-meta">
+        <span class="release-version">{latest.tag}</span>
+        <span>Published {date(latest.publishedAt)}</span>
+        <a class="quiet-link" href={latest.url}>
+          Release notes
+        </a>
+        {checksums && (
+          <a class="quiet-link" href={checksums.url}>
+            SHA-256 checksums
+          </a>
+        )}
+      </div>
+    ) : (
+      <div class="notice">
+        The first downloadable release has not been published yet. You can use
+        the web app now or build from the source. This page lists files only
+        after they are available on GitHub.
+      </div>
+    )}
+    <div class="download-grid">
+      <article class="download-card">
+        <Icon name="desktop" size={28} />
+        <h2>macOS app</h2>
+        <p>
+          A native home for the workbench, with system copy and save dialogs.
+        </p>
+        <p>Apple Silicon · macOS 12 or later</p>
+        {mac ? (
+          <Button variant="primary" href={mac.url}>
+            Download DMG · {size(mac.bytes)}
+          </Button>
+        ) : (
+          <Button href={releasesUrl}>View GitHub releases</Button>
+        )}
+      </article>
+      <article class="download-card">
+        <Icon name="terminal" size={28} />
+        <h2>Standalone CLI</h2>
+        <p>
+          Rust-powered tools for files, pipes, scripts, and quick terminal
+          tasks.
+        </p>
+        <p>Current packages: macOS Apple Silicon</p>
+        {cli ? (
+          <Button href={cli.url}>Download CLI · {size(cli.bytes)}</Button>
+        ) : (
+          <Button href="/docs/cli/">Build and use the CLI</Button>
+        )}
+      </article>
+      <article class="download-card">
+        <Icon name="globe" size={28} />
+        <h2>Web app</h2>
+        <p>Start with a browser tab. Computation happens on your device.</p>
+        <p>No installation or account required</p>
+        <Button href={appUrl}>Open web app</Button>
+        {web && (
+          <p style="margin-top:16px">
+            <a class="quiet-link" href={web.url}>
+              Download static web archive · {size(web.bytes)}
+            </a>
+          </p>
+        )}
+      </article>
+    </div>
+    <div class="notice">
+      <strong>About the current macOS build.</strong> The app is ad-hoc signed
+      and has not been notarized with an Apple Developer ID. macOS may display a
+      security prompt. Windows, Linux, and Intel Mac packages are not currently
+      published.
+    </div>
+    <div class="split-section">
+      <article class="prose">
+        <h2>Verify a download</h2>
+        <p>
+          Download the matching <code>SHA256SUMS</code> file and compare the
+          archive before opening it.
+        </p>
+        <pre><code>{`shasum -a 256 ${mac?.name || "downloaded-file.dmg"}`}</code></pre>
+        <p>
+          The output should match the corresponding filename in the checksum
+          file. See the <a href="/docs/desktop/">installation guide</a> for
+          package details.
+        </p>
+      </article>
+      <article class="prose">
+        <h2>Past versions</h2>
+        <p>
+          Find release notes, archives, source snapshots, and checksums for
+          published versions on GitHub.
+        </p>
+        <Button href={releasesUrl}>Browse all releases</Button>
+      </article>
+    </div>
+    {latest && (
+      <section class="prose" style="margin-top:45px">
+        <>
+          <h2>Files in {latest.tag}</h2>
+          <ul class="asset-list">
+            {latest.assets.map((asset) => (
+              <li>
+                <a href={asset.url}>{asset.name}</a>
+                <span>{size(asset.bytes)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      </section>
+    )}
+  </div>
+</Layout>

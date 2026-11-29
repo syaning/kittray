@@ -7,7 +7,12 @@ function walk(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = resolve(dir, e.name);
     if (e.isDirectory()) walk(p);
-    else if (!p.endsWith(".ts") && !p.endsWith("sw.js")) files.push(p);
+    else if (
+      !p.endsWith(".ts") &&
+      !p.endsWith("sw.js") &&
+      !["_headers", "_redirects", "_routes.json"].includes(e.name)
+    )
+      files.push(p);
   }
 }
 walk(root);

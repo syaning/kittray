@@ -1,0 +1,16 @@
+---
+// Adapted from AstroWind's Headline and composable widget structure.
+interface Props {
+  title: string;
+  subtitle?: string;
+  tagline?: string;
+  centered?: boolean;
+}
+const { title, subtitle, tagline, centered = false } = Astro.props;
+---
+
+<div class:list={["section-heading", { centered }]}>
+  {tagline && <p class="eyebrow">{tagline}</p>}
+  <h2>{title}</h2>
+  {subtitle && <p>{subtitle}</p>}
+</div>

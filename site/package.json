@@ -1,0 +1,20 @@
+{
+  "name": "@kittray/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../scripts/site.mjs dev",
+    "build": "node ../scripts/site.mjs build",
+    "check": "node ../scripts/site.mjs check",
+    "preview": "node ../scripts/serve.mjs dist 4321"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "@astrojs/sitemap": "3.7.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "^5.7.0"
+  }
+}

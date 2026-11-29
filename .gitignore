@@ -8,6 +8,12 @@ node_modules/
 .vite/
 /web/dist/
 /web/public/wasm/
+/site/dist/
+/site/.astro/
+/site/src/generated/
+.cloudflare/
+.wrangler/
+.dev.vars*
 
 # Generated Tauri schemas, packages, and local toolchains.
 /apps/desktop/gen/

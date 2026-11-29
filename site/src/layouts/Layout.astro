@@ -1,0 +1,198 @@
+---
+import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import Button from "../components/ui/Button.astro";
+import { appUrl, repository, siteUrl } from "../config";
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const {
+  title,
+  description = "46 local-first tools for development and everyday work. Format JSON, encode Base64, calculate hashes, and create QR codes. Available on web, CLI, and macOS.",
+  noindex = false,
+} = Astro.props;
+const pageTitle = title
+  ? `${title} · kittray`
+  : "kittray · Everyday tools, within reach";
+const path = Astro.url.pathname;
+const navigation = [
+  { label: "Tools", href: "/tools/" },
+  { label: "Docs", href: "/docs/" },
+  { label: "Changelog", href: "/changelog/" },
+];
+const canonical = new URL(path, siteUrl).href;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101715" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="kittray" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/social.png", siteUrl).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("kittray-site-theme");
+        if (t === "light" || t === "dark")
+          document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <header class="header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="kittray home">
+          <img src="/favicon.svg" width="32" height="32" alt="" />
+          <span>
+            kittray<span class="brand-dot">.</span>
+          </span>
+        </a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          {navigation.map((item) => (
+            <a
+              href={item.href}
+              aria-current={path.startsWith(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div class="header-actions">
+          <a
+            class="icon-button github-link"
+            href={repository}
+            aria-label="kittray on GitHub"
+          >
+            <Icon name="github" size={21} />
+          </a>
+          <button
+            class="icon-button"
+            id="theme-toggle"
+            aria-label="Switch color theme"
+          >
+            <Icon name="sun" size={20} />
+          </button>
+          <Button href={appUrl} variant="primary" class="header-app">
+            Open web app
+          </Button>
+          <button
+            class="icon-button mobile-menu-button"
+            id="menu-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <Icon name="menu" />
+          </button>
+        </div>
+      </div>
+      <nav
+        id="mobile-nav"
+        class="mobile-nav wrap"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        {navigation.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+        <a href="/download/">Download</a>
+        <a href={appUrl}>Open web app</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="footer wrap">
+      <div class="footer-main">
+        <div>
+          <a class="brand" href="/">
+            <img src="/favicon.svg" width="30" height="30" alt="" />
+            kittray<span class="brand-dot">.</span>
+          </a>
+          <p>
+            Everyday tools, within reach.
+            <br />
+            Made for the work between the work.
+          </p>
+        </div>
+        <nav aria-label="Product links">
+          <h2>Product</h2>
+          <a href={appUrl}>Web app</a>
+          <a href="/tools/">All tools</a>
+          <a href="/download/">Downloads</a>
+        </nav>
+        <nav aria-label="Resources">
+          <h2>Resources</h2>
+          <a href="/docs/">Documentation</a>
+          <a href="/changelog/">Changelog</a>
+          <a href={`${repository}/issues`}>Feedback</a>
+        </nav>
+        <nav aria-label="Project">
+          <h2>Project</h2>
+          <a href={repository}>GitHub</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/license.txt">MIT license</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© {new Date().getFullYear()} kittray contributors</span>
+        <span>
+          Built with Rust &amp; Astro · <a href="/about/">Template credits</a>
+        </span>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
+      toggle?.addEventListener("click", () => {
+        const theme =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem("kittray-site-theme", theme);
+        } catch {}
+      });
+      const menu = document.querySelector<HTMLButtonElement>("#menu-toggle");
+      const navigation = document.querySelector<HTMLElement>("#mobile-nav");
+      menu?.addEventListener("click", () => {
+        const open = menu.getAttribute("aria-expanded") !== "true";
+        menu.setAttribute("aria-expanded", String(open));
+        if (navigation) navigation.hidden = !open;
+      });
+      document
+        .querySelectorAll<HTMLButtonElement>("[data-copy]")
+        .forEach((button) =>
+          button.addEventListener("click", async () => {
+            const text = button.dataset.copy || "";
+            try {
+              await navigator.clipboard.writeText(text);
+              button.textContent = "Copied";
+              setTimeout(() => {
+                button.textContent = "Copy";
+              }, 1800);
+            } catch {
+              button.textContent = "Select to copy";
+            }
+          }),
+        );
+    </script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+---
+interface Props {
+  name?: string;
+  size?: number;
+  class?: string;
+}
+const { name = "tool", size = 22, class: className } = Astro.props;
+const paths: Record<string, string> = {
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2",
+  data: "M8 4H6a2 2 0 0 0-2 2v3l-2 3 2 3v3a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v3l2 3-2 3v3a2 2 0 0 1-2 2h-2m-6-8h4",
+  encoding: "m8 5-6 7 6 7m8-14 6 7-6 7m-3-16-2 18",
+  shield: "m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Zm-4 9 3 3 5-6",
+  text: "M4 5h16M12 5v15m-4 0h8",
+  spark: "m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z",
+  image: "M4 3h16v18H4V3Zm0 13 5-5 4 4 3-3 4 4M8 7h.01",
+  globe:
+    "M3 12h18M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c5 5 5 13 0 18-5-5-5-13 0-18Z",
+  convert: "M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4",
+  office: "M5 3h10l4 4v14H5V3Zm9 0v5h5M8 12h8m-8 4h6",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6",
+  check: "m5 12 4 4L19 6",
+  terminal: "m5 5 6 6-6 6m8 0h6",
+  desktop: "M3 4h18v13H3V4Zm9 13v4m-5 0h10",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  close: "m5 5 14 14M5 19 19 5",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+  copy: "M9 9h12v12H9V9Zm-4 6H3V3h12v2",
+  github:
+    "M9 20v-3c-4 1-5-2-5-2m13 5v-3c0-1-1-2-1-2 4-1 5-3 5-6 0-2-1-3-1-3 0-2-1-3-1-3s-2 0-4 2H9C7 3 5 3 5 3s-1 1-1 3c0 0-1 1-1 3 0 3 1 5 5 6 0 0-1 1-1 2v3",
+  chevron: "m8 4 8 8-8 8",
+  tool: "M4 6h16v15H4V6Zm4 0V3h8v3M4 11h16m-10 0v3h4v-3",
+};
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  aria-hidden="true"
+>
+  <path d={paths[name] || paths.tool}></path>
+</svg>

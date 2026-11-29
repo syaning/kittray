@@ -1,0 +1,38 @@
+---
+// Adapted from AstroWind's slot-based Hero widget (MIT).
+import Button from "../ui/Button.astro";
+interface Props {
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+  actions?: { text: string; href: string; variant?: "primary" | "secondary" }[];
+}
+const {
+  tagline,
+  title = await Astro.slots.render("title"),
+  subtitle,
+  actions = [],
+} = Astro.props;
+---
+
+<section class="hero wrap">
+  <div class="hero-copy">
+    {tagline && (
+      <p class="eyebrow hero-eyebrow">
+        <span class="eyebrow-line" />
+        {tagline}
+      </p>
+    )}
+    <h1 set:html={title} />
+    {subtitle && <p class="hero-description">{subtitle}</p>}
+    <div class="hero-actions">
+      {actions.map((action) => (
+        <Button {...action} />
+      ))}
+    </div>
+    <slot name="note" />
+  </div>
+  <div class="hero-side">
+    <slot />
+  </div>
+</section>

@@ -330,3 +330,15 @@ To add a tool:
 Possible follow-up work includes richer text editing, operation-level generated types, optional history with explicit retention controls, automated cross-platform packaging, and Windows / Linux runtime validation. Native-rendered UI, global shortcuts, a system tray, updates, and dynamic plugins require their own product and platform assessments.
 
 No network-dependent tool should silently upload local input. If a future feature requires a server or an unsupported platform capability, its behavior must be explicit in the tool contract and interface.
+
+## 11. Public project website
+
+The website is an independent Astro static application in `site/`, adapted from the MIT-licensed AstroWind template. It uses the existing kittray visual identity and actual application screenshots. Its pages include the homepage, the category directory, 46 tool guides, getting-started and platform documentation, downloads, changelog, privacy, and template credits.
+
+The directory is keyed by the shared `catalog.json` tool IDs and operation counts, with English website copy maintained separately. It links directly to the existing app's hash routes. Website pages do not load the app's React / WASM runtime, and the website does not register a service worker.
+
+The public website and app use two Cloudflare Workers Static Assets deployments, named `kittray-site` and `kittray-app`. The first deployment uses the account's workers.dev subdomain. Production website builds use real `SITE_URL` and `PUBLIC_APP_URL` HTTPS origins for canonical URLs, sitemaps, social metadata, and deep links. Placeholder or local origins are rejected by the website deployment script.
+
+The repository is public. Downloads are served from GitHub Releases; R2 is not used. A build-time fetch reads only stable published releases and uploaded assets from the expected GitHub repository. The download page displays available package names, sizes, release notes, and checksum links. It shows an explicit unpublished state when no release is available.
+
+GitHub Actions verifies static pages, resources, navigation, mobile layouts, theme persistence, command copying, and deep links into the working tool app. Deployment requires explicitly configured Cloudflare secrets and public-origin variables. Pull requests do not deploy with production credentials. The release workflow builds native macOS Apple Silicon packages, tests them, stages assets in a draft, and publishes only after uploads complete.

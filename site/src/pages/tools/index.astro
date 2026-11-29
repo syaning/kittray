@@ -1,0 +1,134 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import { categories, tools, operationCount } from "../../data/tools";
+---
+
+<Layout
+  title="All tools"
+  description="Explore 46 local-first developer and office tools in 10 categories. Find JSON formatting, Base64, hashes, QR codes, timestamps, and more."
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">The toolkit</p>
+      <h1>Little tasks, handled.</h1>
+      <p>
+        {tools.length} tools. {operationCount} operations. Browse a category,
+        find a familiar name, or discover something useful.
+      </p>
+    </header>
+    <div class="toolbar">
+      <label class="sr-only" for="tool-search">
+        Search tools
+      </label>
+      <input
+        class="search-field"
+        id="tool-search"
+        type="search"
+        placeholder="Search tools, formats, or keywords…"
+        autocomplete="off"
+      />
+      <p id="result-count" aria-live="polite">
+        {tools.length} tools
+      </p>
+    </div>
+    <div class="filters" aria-label="Filter by category">
+      <button class="filter" data-category="all" aria-pressed="true">
+        All tools
+      </button>
+      {categories.map((category) => (
+        <button class="filter" data-category={category.id} aria-pressed="false">
+          {category.name}
+        </button>
+      ))}
+    </div>
+    {categories.map((category) => (
+      <section class="tools-group" id={category.id}>
+        <>
+          <h2>
+            <Icon name={category.icon} />
+            {category.name}
+          </h2>
+          <div class="tool-grid">
+            {category.tools.map((tool) => (
+              <a
+                class="tool-card"
+                href={`/tools/${tool.id}/`}
+                data-category={category.id}
+                data-search={`${tool.name} ${tool.description} ${tool.id} ${tool.operations.map((o) => o.id).join(" ")}`.toLowerCase()}
+              >
+                <h3>{tool.name}</h3>
+                <p>{tool.description}</p>
+                <span class="meta">
+                  {tool.operations.length}{" "}
+                  {tool.operations.length === 1 ? "operation" : "operations"} ·
+                  Available on web, CLI &amp; desktop
+                </span>
+              </a>
+            ))}
+          </div>
+        </>
+      </section>
+    ))}
+    <p class="empty-state" id="no-results" hidden>
+      No tools match that search. Try a format name such as JSON or a task such
+      as hash.
+    </p>
+  </div>
+  <script>
+    const search = document.querySelector<HTMLInputElement>("#tool-search");
+    const cards = [
+      ...document.querySelectorAll<HTMLAnchorElement>(".tool-card"),
+    ];
+    const filters = [
+      ...document.querySelectorAll<HTMLButtonElement>(".filter"),
+    ];
+    let category = "all";
+    function filter() {
+      const normalize = (value: string) =>
+        value
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[\s_-]+/g, "");
+      const query = normalize(search?.value.trim() || "");
+      let count = 0;
+      cards.forEach((card) => {
+        const visible =
+          (category === "all" || card.dataset.category === category) &&
+          normalize(card.dataset.search || "").includes(query);
+        card.hidden = !visible;
+        if (visible) count++;
+      });
+      document
+        .querySelectorAll<HTMLElement>(".tools-group")
+        .forEach((group) => {
+          group.hidden = ![
+            ...group.querySelectorAll<HTMLAnchorElement>(".tool-card"),
+          ].some((card) => !card.hidden);
+        });
+      filters.forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.category === category),
+        ),
+      );
+      const countLabel = document.querySelector("#result-count");
+      if (countLabel)
+        countLabel.textContent = `${count} ${count === 1 ? "tool" : "tools"}`;
+      const empty = document.querySelector<HTMLElement>("#no-results");
+      if (empty) empty.hidden = count !== 0;
+    }
+    search?.addEventListener("input", filter);
+    filters.forEach((button) =>
+      button.addEventListener("click", () => {
+        category = button.dataset.category || "all";
+        filter();
+      }),
+    );
+    const hash = location.hash.slice(1);
+    if (filters.some((button) => button.dataset.category === hash)) {
+      category = hash;
+      filter();
+    }
+  </script>
+</Layout>

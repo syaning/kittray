@@ -1,0 +1,22 @@
+---
+// Adapted from AstroWind's data-driven Features widget (MIT).
+import Icon from "../Icon.astro";
+interface Props {
+  items: { title: string; description: string; icon: string }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="feature-grid">
+  {items.map(({ title, description, icon }) => (
+    <article class="feature">
+      <>
+        <span class="feature-icon">
+          <Icon name={icon} />
+        </span>
+        <h3>{title}</h3>
+        <p>{description}</p>
+      </>
+    </article>
+  ))}
+</div>

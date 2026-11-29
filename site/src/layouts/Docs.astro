@@ -1,0 +1,38 @@
+---
+import Layout from "./Layout.astro";
+interface Props {
+  frontmatter: { title: string; description: string };
+}
+const { frontmatter } = Astro.props;
+const navigation = [
+  { title: "Getting started", href: "/docs/" },
+  { title: "Command line", href: "/docs/cli/" },
+  { title: "Web & offline", href: "/docs/web/" },
+  { title: "Desktop app", href: "/docs/desktop/" },
+  { title: "Behavior & limits", href: "/docs/limits/" },
+];
+---
+
+<Layout title={frontmatter.title} description={frontmatter.description}>
+  <div class="wrap docs-shell">
+    <nav class="docs-sidebar" aria-label="Documentation">
+      <h2>Documentation</h2>
+      {navigation.map((item) => (
+        <a
+          href={item.href}
+          aria-current={Astro.url.pathname === item.href ? "page" : undefined}
+        >
+          {item.title}
+        </a>
+      ))}
+    </nav>
+    <article class="prose">
+      <header class="page-intro">
+        <p class="eyebrow">Documentation</p>
+        <h1>{frontmatter.title}</h1>
+        <p>{frontmatter.description}</p>
+      </header>
+      <slot />
+    </article>
+  </div>
+</Layout>

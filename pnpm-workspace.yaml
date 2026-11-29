@@ -1,3 +1,6 @@
 storeDir: .cache/pnpm
+packages:
+  - site
 allowBuilds:
   esbuild: true
+  workerd: true

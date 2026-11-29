@@ -1,0 +1,89 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      CF_SEND_TELEMETRY: "false"
+      PLAYWRIGHT_BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@12.23.0
+      - run: pnpm install --frozen-lockfile
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install matching WASM bindings
+        run: cargo install wasm-bindgen-cli --version 0.2.100 --locked --root .tools
+      - run: cargo test --locked -p kittray-core
+      - run: pnpm build:web
+      - name: Check and build the website
+        run: pnpm check:site && pnpm build:site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUIRE_FRESH_RELEASES: "true"
+      - name: Install browser for verification
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Verify website and tool application
+        shell: bash
+        run: |
+          node scripts/serve.mjs > /tmp/kittray-app-preview.log 2>&1 &
+          app_pid=$!
+          node scripts/serve.mjs site/dist 4321 > /tmp/kittray-site-preview.log 2>&1 &
+          site_pid=$!
+          trap 'kill "$app_pid" "$site_pid" 2>/dev/null || true' EXIT
+          node tests/site.mjs --wait
+          pnpm test:web
+      - name: Validate Cloudflare static deployments
+        run: |
+          (cd site && pnpm exec cf deploy ./dist --dry-run)
+          (cd web && pnpm exec cf deploy ./dist --dry-run)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kittray-websites
+          path: |
+            site/dist
+            web/dist
+            artifacts/site-test-report.json
+            artifacts/web-test-report.json
+          retention-days: 7
+      - name: Deploy the online tools
+        if: github.event_name != 'pull_request' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
+        run: pnpm deploy:app --skip-build
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Build and deploy the public website
+        if: github.event_name != 'pull_request' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
+        run: pnpm deploy:site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITE_URL: ${{ vars.KITTRAY_SITE_URL }}
+          PUBLIC_APP_URL: ${{ vars.KITTRAY_APP_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUIRE_FRESH_RELEASES: "true"

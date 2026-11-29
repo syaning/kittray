@@ -1,0 +1,63 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Privacy"
+  description="How kittray processes tool inputs and stores local preferences."
+>
+  <div class="wrap content-bottom">
+    <header class="page-intro">
+      <p class="eyebrow">Local by design</p>
+      <h1>Your input stays yours.</h1>
+      <p>
+        A straightforward explanation of what runs where, and what is
+        remembered.
+      </p>
+    </header>
+    <article class="prose">
+      <h2>Tool inputs</h2>
+      <p>
+        Text, files, keys, and generated passwords are processed on your device.
+        The browser runs Rust WebAssembly in a worker; the CLI and desktop app
+        use the shared native core. Tool input is not sent to a kittray
+        application server.
+      </p>
+      <h2>Local storage</h2>
+      <p>
+        The app stores theme, favorites, and recent tool IDs in browser or
+        WebView storage. The website stores only its color-theme preference.
+        Input drafts are session-only and are not saved to persistent content
+        history. Clearing site data removes local preferences and cached app
+        resources.
+      </p>
+      <h2>Network requests</h2>
+      <p>
+        Your browser downloads the website, application code, and WASM resources
+        from the hosting service. This is different from uploading tool input.
+        Cloudflare and GitHub handle ordinary connection information according
+        to their own service policies. Links to GitHub, downloads, or other
+        external sites take you to those services.
+      </p>
+      <h2>Downloads and release information</h2>
+      <p>
+        Download files are hosted on GitHub Releases. The website reads public
+        release information during its build. Visiting the download page does
+        not send your tool input to GitHub.
+      </p>
+      <h2>Analytics and remote content</h2>
+      <p>
+        The site and app do not include analytics trackers, advertising scripts,
+        or remote font requests. Markdown previews remove remote media and
+        executable content. Future optional analytics or cloud features would
+        require an updated explanation.
+      </p>
+      <h2>Inspect the implementation</h2>
+      <p>
+        The source code is public under the MIT license. You can inspect it,
+        build it yourself, or report an issue on{" "}
+        <a href="https://github.com/syaning/kittray">GitHub</a>.
+      </p>
+    </article>
+  </div>
+</Layout>

@@ -111,7 +111,10 @@ const entries = files.map((name) => ({
 }));
 writeFileSync(
   resolve(dest, "SHA256SUMS"),
-  entries.map((f) => `${f.sha256}  ${f.name}`).join("\n") + "\n",
+  entries
+    .filter((file) => /\.(dmg|zip|tar\.gz)$/.test(file.name))
+    .map((f) => `${f.sha256}  ${f.name}`)
+    .join("\n") + "\n",
 );
 writeFileSync(
   resolve(dest, "release-manifest.json"),

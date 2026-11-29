@@ -1,0 +1,331 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/widgets/Hero.astro";
+import Features from "../components/widgets/Features.astro";
+import Headline from "../components/ui/Headline.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/Icon.astro";
+import { appUrl } from "../config";
+import { categories, tools, operationCount } from "../data/tools";
+---
+
+<Layout>
+  <Hero
+    tagline="Your everyday workbench"
+    title="Small tools.<br /><span>Room to think.</span>"
+    subtitle="For the little tasks between the big ideas. Format data, untangle text, create codes, and get back to what you were making."
+    actions={[
+      { text: "Open web app", href: appUrl, variant: "primary" },
+      { text: "Get kittray for macOS", href: "/download/" },
+    ]}
+  >
+    <p slot="note" class="hero-note">
+      Free &amp; open source. Your input stays on your device.
+    </p>
+    <div class="terminal">
+      <div class="terminal-top">
+        <span class="terminal-dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <span class="mono">~/a-little-less-busywork</span>
+      </div>
+      <div class="terminal-body">
+        <pre><span class="comment"># One command. One less distraction.</span>
+
+<span class="prompt">$</span>{` kittray json format --text '{"hello":"world"}'`}
+<span class="result">{`{
+  "hello": "world"
+}`}</span>
+
+<span class="prompt">$</span> kittray calculator --text '0.1 + 0.2'
+<span class="result">0.3</span>
+
+<span class="prompt">$</span> kittray hash sha256 --input ideas.txt</pre>
+      </div>
+      <div class="terminal-footer">
+        <span>Built with Rust. Made to stay local.</span>
+        <a class="quiet-link" href="/docs/cli/">
+          CLI guide
+        </a>
+      </div>
+    </div>
+  </Hero>
+
+  <section class="wrap" aria-label="A look inside kittray">
+    <div class="showcase">
+      <div class="showcase-bar">
+        <span class="showcase-label">
+          <Icon name="desktop" size={18} />
+          <span>Your workbench, in the browser</span>
+        </span>
+        <div
+          class="showcase-tabs"
+          role="tablist"
+          aria-label="Product screenshots"
+        >
+          <button
+            role="tab"
+            id="preview-json"
+            aria-controls="product-preview"
+            aria-selected="true"
+            data-preview="json"
+          >
+            JSON
+          </button>
+          <button
+            role="tab"
+            id="preview-qr"
+            aria-controls="product-preview"
+            aria-selected="false"
+            tabindex="-1"
+            data-preview="qr"
+          >
+            QR codes
+          </button>
+          <button
+            role="tab"
+            id="preview-home"
+            aria-controls="product-preview"
+            aria-selected="false"
+            tabindex="-1"
+            data-preview="home"
+          >
+            All tools
+          </button>
+        </div>
+      </div>
+      <div id="product-preview" role="tabpanel" aria-labelledby="preview-json">
+        <img
+          id="preview-image"
+          class="showcase-image"
+          src="/images/workbench-json.png"
+          width="1440"
+          height="1000"
+          alt="Actual kittray web app formatting JSON and preserving a large integer"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+    <p class="showcase-caption">
+      The real workbench. The current app interface is available in Chinese.
+    </p>
+    <div class="facts">
+      <span>
+        <strong>{tools.length}</strong> useful tools
+      </span>
+      <span>
+        <strong>{categories.length}</strong> categories
+      </span>
+      <span>
+        <strong>{operationCount}</strong> operations
+      </span>
+      <span>
+        <strong>3</strong> ways to work
+      </span>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <Headline
+      tagline="Less friction, more flow"
+      title="Your data. Your device. Your pace."
+      subtitle="A toolbox should make your work simpler, without putting anything between you and the result."
+    />
+    <Features
+      items={[
+        {
+          icon: "shield",
+          title: "Local is the default",
+          description:
+            "Text and files are processed on your device. No account to create, no input to upload, and no content history quietly saved.",
+        },
+        {
+          icon: "globe",
+          title: "Ready when you are",
+          description:
+            "Open the web app, use the command line, or keep the desktop app nearby. The web app works offline after its first complete load.",
+        },
+        {
+          icon: "data",
+          title: "Details you can trust",
+          description:
+            "One Rust core across all three. JSON numbers keep their precision, binary data stays intact, and unsupported conversions say so.",
+        },
+      ]}
+    />
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-top">
+        <Headline
+          tagline="A place for every little task"
+          title="Find your next time-saver."
+          subtitle="From a stubborn timestamp to a neatly formatted table, there is a tool for that."
+        />
+        <Button href="/tools/" variant="link">
+          Explore all {tools.length} tools
+        </Button>
+      </div>
+      <div class="category-grid">
+        {categories.map((category) => (
+          <a class="category-card" href={`/tools/#${category.id}`}>
+            <>
+              <Icon name={category.icon} />
+              <h3>{category.name}</h3>
+              <p>{category.description}</p>
+              <span class="category-meta">{category.tools.length} tools</span>
+            </>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <Headline
+      tagline="Same toolkit, different rhythms"
+      title="Use it where the work happens."
+      subtitle="A browser tab for a quick fix. A command for your workflow. An app that is always close."
+    />
+    <div class="platform-grid">
+      <article class="platform-card">
+        <Icon name="globe" size={28} />
+        <h3>In your browser</h3>
+        <p>
+          Open a tool and get to work. WebAssembly handles the computation
+          locally, with no installation.
+        </p>
+        <small>Desktop &amp; mobile browsers</small>
+        <Button href={appUrl} variant="primary">
+          Open web app
+        </Button>
+      </article>
+      <article class="platform-card">
+        <Icon name="terminal" size={28} />
+        <h3>In your terminal</h3>
+        <p>
+          Pipe text, process files, and fit small transformations into scripts.
+          A standalone Rust binary.
+        </p>
+        <small>Files, pipes &amp; structured output</small>
+        <Button href="/docs/cli/">Meet the CLI</Button>
+      </article>
+      <article class="platform-card">
+        <Icon name="desktop" size={28} />
+        <h3>On your desktop</h3>
+        <p>
+          The familiar workbench, with native copy and save dialogs. Keep your
+          everyday tools within reach.
+        </p>
+        <small>macOS · Apple Silicon</small>
+        <Button href="/download/">Get the desktop app</Button>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap split-section">
+    <Headline
+      tagline="Good to know"
+      title="A few small answers."
+      subtitle="The useful details, before you make yourself at home."
+    />
+    <div class="faq">
+      <details>
+        <summary>Does kittray upload my text or files?</summary>
+        <p>
+          No. Tool inputs are processed by Rust on your device, using WASM in
+          the browser and native execution in the CLI and desktop app. The
+          website and app assets are downloaded normally.
+        </p>
+      </details>
+      <details>
+        <summary>Can I use it without an internet connection?</summary>
+        <p>
+          The CLI and desktop app work offline. The web app needs a complete
+          first load so its service worker can cache the application resources.
+          You can then use supported tools offline.
+        </p>
+      </details>
+      <details>
+        <summary>Is it free and open source?</summary>
+        <p>
+          Yes. kittray is available under the MIT license. The source code,
+          issues, and published releases are on GitHub.
+        </p>
+      </details>
+      <details>
+        <summary>Which desktop platforms are supported?</summary>
+        <p>
+          The current verified desktop build targets macOS on Apple Silicon.
+          Windows, Linux, and Intel Mac packages are not published yet. The web
+          app is available in compatible browsers.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <section class="cta wrap">
+    <div>
+      <h2>A little less busywork.</h2>
+      <p>Pick a tool. Clear a task. Keep going.</p>
+    </div>
+    <Button href={appUrl}>Open your workbench</Button>
+  </section>
+  <script>
+    const tabs = [
+      ...document.querySelectorAll<HTMLButtonElement>("[data-preview]"),
+    ];
+    const images: Record<string, { src: string; alt: string }> = {
+      json: {
+        src: "/images/workbench-json.png",
+        alt: "Actual kittray web app formatting JSON and preserving a large integer",
+      },
+      qr: {
+        src: "/images/workbench-qr.png",
+        alt: "Actual kittray web app creating and previewing a QR code locally",
+      },
+      home: {
+        src: "/images/workbench-home.png",
+        alt: "Actual kittray workbench with categorized development and office tools",
+      },
+    };
+    function select(tab: HTMLButtonElement) {
+      tabs.forEach((item) => {
+        item.setAttribute("aria-selected", String(item === tab));
+        item.tabIndex = item === tab ? 0 : -1;
+      });
+      const image = document.querySelector<HTMLImageElement>("#preview-image");
+      const next = images[tab.dataset.preview || "json"];
+      if (image) {
+        image.src = next.src;
+        image.alt = next.alt;
+      }
+      document
+        .querySelector("#product-preview")
+        ?.setAttribute("aria-labelledby", tab.id);
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const target =
+          event.key === "ArrowRight"
+            ? (index + 1) % tabs.length
+            : event.key === "ArrowLeft"
+              ? (index - 1 + tabs.length) % tabs.length
+              : event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? tabs.length - 1
+                  : -1;
+        if (target >= 0) {
+          event.preventDefault();
+          select(tabs[target]);
+          tabs[target].focus();
+        }
+      });
+    });
+  </script>
+</Layout>
