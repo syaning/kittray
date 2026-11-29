@@ -1,0 +1,42 @@
+[package]
+name = "kittray-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+chrono-tz = "0.10"
+cron = "0.15"
+base64 = "0.22"
+sha2 = "0.10"
+md-5 = "0.10"
+hmac = "0.12"
+crc = "3"
+hex = "0.4"
+percent-encoding = "2"
+html-escape = "0.2"
+unicode-segmentation = "1"
+regex = "1"
+convert_case = "0.6"
+similar = { version = "2", features = ["inline"] }
+rand = "0.8"
+getrandom = { version = "0.2", features = ["js"] }
+uuid = { version = "1", features = ["v4", "v7", "js"] }
+qrcode = { version = "0.14", default-features = false, features = ["svg", "image"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
+rqrr = "0.8"
+barcoders = { version = "2", features = ["svg"] }
+url = "2"
+ipnet = "2"
+http = "1"
+mime_guess = "2"
+pulldown-cmark = "0.13"
+ammonia = "4"
+serde_yaml = "0.9"
+toml = "0.8"
+csv = "1"
+rust_decimal = { version = "1", features = ["maths", "serde-with-str"] }

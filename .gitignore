@@ -1,0 +1,55 @@
+# Rust output; Cargo.lock is tracked for reproducible builds.
+target/
+*.rs.bk
+
+# JavaScript dependencies and generated frontend assets.
+node_modules/
+.pnpm-store/
+.vite/
+/web/dist/
+/web/public/wasm/
+
+# Generated Tauri schemas, packages, and local toolchains.
+/apps/desktop/gen/
+/artifacts/
+/.cache/
+/.tools/
+
+# Test output and Python caches.
+/test-results/
+/playwright-report/
+/coverage/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.log
+
+# Local environment files and signing credentials.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+
+# Local editor and assistant settings.
+.idea/
+.vscode/
+.codex/
+.agents/
+*.swp
+*.swo
+*~
+
+# Operating system metadata.
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,2666 @@
+{
+  "categories": [
+    {
+      "id": "datetime",
+      "name": "日期与时间",
+      "icon": "Clock",
+      "description": "时间、时区与日历"
+    },
+    {
+      "id": "data",
+      "name": "数据格式",
+      "icon": "Braces",
+      "description": "结构化数据，清晰有序"
+    },
+    {
+      "id": "encoding",
+      "name": "编码与转义",
+      "icon": "Binary",
+      "description": "文本与字节的不同表达"
+    },
+    {
+      "id": "checksum",
+      "name": "摘要与校验",
+      "icon": "ShieldCheck",
+      "description": "计算、比对与确认"
+    },
+    {
+      "id": "text",
+      "name": "文本处理",
+      "icon": "Text",
+      "description": "整理每一段文字"
+    },
+    {
+      "id": "generator",
+      "name": "生成器",
+      "icon": "Sparkles",
+      "description": "创造所需的标识与内容"
+    },
+    {
+      "id": "image",
+      "name": "图像与二维码",
+      "icon": "ScanLine",
+      "description": "在像素与信息之间"
+    },
+    {
+      "id": "web",
+      "name": "Web 与网络",
+      "icon": "Globe",
+      "description": "解析网络世界的结构"
+    },
+    {
+      "id": "converter",
+      "name": "换算工具",
+      "icon": "ArrowLeftRight",
+      "description": "把数值换一种方式表达"
+    },
+    {
+      "id": "office",
+      "name": "内容与办公",
+      "icon": "FileText",
+      "description": "让内容更易阅读与分享"
+    }
+  ],
+  "tools": [
+    {
+      "id": "timestamp",
+      "category": "datetime",
+      "name": "时间戳转换",
+      "description": "时间戳与日期互转，精确到纳秒。",
+      "operations": [
+        {
+          "id": "from-unix",
+          "label": "时间戳转日期"
+        },
+        {
+          "id": "to-unix",
+          "label": "日期转时间戳"
+        }
+      ],
+      "sample": "0",
+      "options": [
+        {
+          "id": "unit",
+          "label": "时间戳单位",
+          "type": "select",
+          "choices": [
+            {
+              "value": "s",
+              "label": "秒"
+            },
+            {
+              "value": "ms",
+              "label": "毫秒"
+            },
+            {
+              "value": "us",
+              "label": "微秒"
+            },
+            {
+              "value": "ns",
+              "label": "纳秒"
+            }
+          ],
+          "default": "s"
+        },
+        {
+          "id": "timezone",
+          "label": "IANA 时区",
+          "type": "text",
+          "default": "UTC"
+        },
+        {
+          "id": "rounding",
+          "label": "降低精度",
+          "type": "select",
+          "choices": [
+            {
+              "value": "exact",
+              "label": "必须精确"
+            },
+            {
+              "value": "floor",
+              "label": "向下取整"
+            },
+            {
+              "value": "truncate",
+              "label": "向零截断"
+            }
+          ],
+          "default": "exact"
+        },
+        {
+          "id": "disambiguation",
+          "label": "重复本地时间处理",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "报错"
+            },
+            {
+              "value": "earlier",
+              "label": "较早时刻"
+            },
+            {
+              "value": "later",
+              "label": "较晚时刻"
+            }
+          ],
+          "default": "reject"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": "unix timestamp epoch 时间"
+    },
+    {
+      "id": "timezone",
+      "category": "datetime",
+      "name": "时区转换",
+      "description": "在世界各地对照同一时刻。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "2026-11-28 09:00:00",
+      "options": [
+        {
+          "id": "from",
+          "label": "来源时区",
+          "type": "text",
+          "default": "Asia/Shanghai"
+        },
+        {
+          "id": "targets",
+          "label": "目标时区（逗号分隔）",
+          "type": "text",
+          "default": "UTC,America/New_York,Europe/London,Asia/Tokyo"
+        },
+        {
+          "id": "disambiguation",
+          "label": "重复本地时间处理",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "报错"
+            },
+            {
+              "value": "earlier",
+              "label": "较早时刻"
+            },
+            {
+              "value": "later",
+              "label": "较晚时刻"
+            }
+          ],
+          "default": "reject"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "datecalc",
+      "category": "datetime",
+      "name": "日期计算",
+      "description": "区分日历日期与固定时长的计算。",
+      "operations": [
+        {
+          "id": "add",
+          "label": "日期加减"
+        },
+        {
+          "id": "difference",
+          "label": "日期间隔"
+        },
+        {
+          "id": "info",
+          "label": "日期信息"
+        }
+      ],
+      "sample": "2026-11-28 12:00:00",
+      "options": [
+        {
+          "id": "timezone",
+          "label": "IANA 时区",
+          "type": "text",
+          "default": "UTC"
+        },
+        {
+          "id": "amount",
+          "label": "增减数量",
+          "type": "number",
+          "default": 7,
+          "whenOps": [
+            "add"
+          ]
+        },
+        {
+          "id": "unit",
+          "label": "计算单位",
+          "type": "select",
+          "choices": [
+            {
+              "value": "days",
+              "label": "days"
+            },
+            {
+              "value": "weeks",
+              "label": "weeks"
+            },
+            {
+              "value": "hours",
+              "label": "hours"
+            },
+            {
+              "value": "minutes",
+              "label": "minutes"
+            },
+            {
+              "value": "seconds",
+              "label": "seconds"
+            }
+          ],
+          "default": "days",
+          "whenOps": [
+            "add"
+          ]
+        },
+        {
+          "id": "disambiguation",
+          "label": "重复本地时间处理",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "报错"
+            },
+            {
+              "value": "earlier",
+              "label": "较早时刻"
+            },
+            {
+              "value": "later",
+              "label": "较晚时刻"
+            }
+          ],
+          "default": "reject"
+        }
+      ],
+      "secondary": "2026-12-01 12:00:00",
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "cron",
+      "category": "datetime",
+      "name": "Cron 工具",
+      "description": "校验调度表达式，预览后续执行时刻。",
+      "operations": [
+        {
+          "id": "inspect",
+          "label": "解析与预览"
+        }
+      ],
+      "sample": "*/15 * * * *",
+      "options": [
+        {
+          "id": "dialect",
+          "label": "表达式方言",
+          "type": "select",
+          "choices": [
+            {
+              "value": "unix5",
+              "label": "5 字段：分钟起"
+            },
+            {
+              "value": "seconds6",
+              "label": "6 字段：秒起"
+            },
+            {
+              "value": "year7",
+              "label": "7 字段：含年份，星期 1–7"
+            }
+          ],
+          "default": "unix5"
+        },
+        {
+          "id": "timezone",
+          "label": "IANA 时区",
+          "type": "text",
+          "default": "UTC"
+        },
+        {
+          "id": "start",
+          "label": "起始时间（留空使用当前时间）",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "id": "count",
+          "label": "生成数量",
+          "type": "number",
+          "default": 10
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "json",
+      "category": "data",
+      "name": "JSON 工具",
+      "description": "保持数值精度，让数据一目了然。",
+      "operations": [
+        {
+          "id": "format",
+          "label": "格式化"
+        },
+        {
+          "id": "minify",
+          "label": "压缩"
+        },
+        {
+          "id": "validate",
+          "label": "校验"
+        },
+        {
+          "id": "tree",
+          "label": "树形查看"
+        },
+        {
+          "id": "sort",
+          "label": "键排序"
+        },
+        {
+          "id": "path",
+          "label": "路径取值"
+        }
+      ],
+      "sample": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "options": [
+        {
+          "id": "indent",
+          "label": "缩进",
+          "type": "select",
+          "choices": [
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            },
+            {
+              "value": "tab",
+              "label": "Tab"
+            }
+          ],
+          "default": "2",
+          "whenOps": [
+            "format"
+          ]
+        },
+        {
+          "id": "path",
+          "label": "JSON Pointer",
+          "type": "text",
+          "default": "/users/0/name",
+          "whenOps": [
+            "path"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": "json formatter pretty"
+    },
+    {
+      "id": "yaml",
+      "category": "data",
+      "name": "YAML 工具",
+      "description": "格式化、校验及多文档查看。",
+      "operations": [
+        {
+          "id": "format",
+          "label": "格式化"
+        },
+        {
+          "id": "validate",
+          "label": "校验"
+        },
+        {
+          "id": "inspect",
+          "label": "查看文档"
+        }
+      ],
+      "sample": "project: kittray\nfeatures:\n  - CLI\n  - Web\n  - Desktop\n",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "toml",
+      "category": "data",
+      "name": "TOML 工具",
+      "description": "整理配置，检查表与字段。",
+      "operations": [
+        {
+          "id": "format",
+          "label": "格式化"
+        },
+        {
+          "id": "validate",
+          "label": "校验"
+        },
+        {
+          "id": "inspect",
+          "label": "字段查看"
+        }
+      ],
+      "sample": "[project]\nname = \"kittray\"\nversion = \"0.1.0\"\n",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "csv",
+      "category": "data",
+      "name": "CSV 工具",
+      "description": "预览表格，选择列并导出。",
+      "operations": [
+        {
+          "id": "preview",
+          "label": "表格预览"
+        },
+        {
+          "id": "export",
+          "label": "整理导出"
+        }
+      ],
+      "sample": "name,role\nAlice,Developer\n小明,Designer",
+      "options": [
+        {
+          "id": "delimiter",
+          "label": "分隔符",
+          "type": "select",
+          "choices": [
+            {
+              "value": ",",
+              "label": ","
+            },
+            {
+              "value": "tab",
+              "label": "Tab"
+            },
+            {
+              "value": ";",
+              "label": ";"
+            }
+          ],
+          "default": ","
+        },
+        {
+          "id": "headers",
+          "label": "首行为表头",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "columns",
+          "label": "选择列（空为全部）",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "data-convert",
+      "category": "data",
+      "name": "数据格式转换",
+      "description": "在 JSON、YAML、TOML 和 CSV 之间转换。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "{\"name\":\"kittray\",\"version\":\"0.1.0\"}",
+      "options": [
+        {
+          "id": "from",
+          "label": "来源格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "json",
+              "label": "json"
+            },
+            {
+              "value": "yaml",
+              "label": "yaml"
+            },
+            {
+              "value": "toml",
+              "label": "toml"
+            },
+            {
+              "value": "csv",
+              "label": "csv"
+            }
+          ],
+          "default": "json"
+        },
+        {
+          "id": "to",
+          "label": "目标格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "yaml",
+              "label": "yaml"
+            },
+            {
+              "value": "json",
+              "label": "json"
+            },
+            {
+              "value": "toml",
+              "label": "toml"
+            },
+            {
+              "value": "csv",
+              "label": "csv"
+            }
+          ],
+          "default": "yaml"
+        },
+        {
+          "id": "delimiter",
+          "label": "分隔符",
+          "type": "select",
+          "choices": [
+            {
+              "value": ",",
+              "label": ","
+            },
+            {
+              "value": "tab",
+              "label": "Tab"
+            },
+            {
+              "value": ";",
+              "label": ";"
+            }
+          ],
+          "default": ","
+        },
+        {
+          "id": "headers",
+          "label": "首行为表头",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "columns",
+          "label": "选择列（空为全部）",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "base64",
+      "category": "encoding",
+      "name": "Base64",
+      "description": "文本或文件编码，以及精确的二进制解码。",
+      "operations": [
+        {
+          "id": "encode",
+          "label": "编码"
+        },
+        {
+          "id": "decode",
+          "label": "解码"
+        }
+      ],
+      "sample": "Hello, 世界",
+      "options": [
+        {
+          "id": "urlSafe",
+          "label": "URL-safe",
+          "type": "checkbox",
+          "default": false
+        },
+        {
+          "id": "padding",
+          "label": "使用 Padding",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "ignoreWhitespace",
+          "label": "解码时忽略空白",
+          "type": "checkbox",
+          "default": false,
+          "whenOps": [
+            "decode"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "bytes",
+      "keywords": "base64 编解码"
+    },
+    {
+      "id": "url-codec",
+      "category": "encoding",
+      "name": "URL 编解码",
+      "description": "处理 URL 组件与表单编码。",
+      "operations": [
+        {
+          "id": "encode",
+          "label": "编码"
+        },
+        {
+          "id": "decode",
+          "label": "解码"
+        }
+      ],
+      "sample": "hello world / 你好",
+      "options": [
+        {
+          "id": "mode",
+          "label": "编码模式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "component",
+              "label": "URL 组件"
+            },
+            {
+              "value": "form",
+              "label": "表单（空格为 +）"
+            }
+          ],
+          "default": "component"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "hex",
+      "category": "encoding",
+      "name": "Hex 编解码",
+      "description": "在原始字节与十六进制之间转换。",
+      "operations": [
+        {
+          "id": "encode",
+          "label": "编码"
+        },
+        {
+          "id": "decode",
+          "label": "解码"
+        }
+      ],
+      "sample": "Hello",
+      "options": [
+        {
+          "id": "uppercase",
+          "label": "大写字母",
+          "type": "checkbox",
+          "default": false
+        },
+        {
+          "id": "separator",
+          "label": "字节分隔符",
+          "type": "text",
+          "default": " "
+        }
+      ],
+      "secondary": null,
+      "inputKind": "bytes",
+      "keywords": ""
+    },
+    {
+      "id": "unicode",
+      "category": "encoding",
+      "name": "Unicode 转义",
+      "description": "转义、还原与查看 Unicode 码点。",
+      "operations": [
+        {
+          "id": "encode",
+          "label": "转义"
+        },
+        {
+          "id": "decode",
+          "label": "还原"
+        },
+        {
+          "id": "codepoints",
+          "label": "码点查看"
+        }
+      ],
+      "sample": "你好 👋",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "html-entity",
+      "category": "encoding",
+      "name": "HTML 实体",
+      "description": "转换 HTML 特殊字符与实体。",
+      "operations": [
+        {
+          "id": "encode",
+          "label": "编码"
+        },
+        {
+          "id": "decode",
+          "label": "解码"
+        }
+      ],
+      "sample": "<div title=\"Hello\">你好 & 世界</div>",
+      "options": [
+        {
+          "id": "style",
+          "label": "实体样式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "named",
+              "label": "命名实体"
+            },
+            {
+              "value": "numeric",
+              "label": "数字实体"
+            }
+          ],
+          "default": "named"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "hash",
+      "category": "checksum",
+      "name": "Hash 摘要",
+      "description": "文件与文本摘要计算、多算法对照及比对。",
+      "operations": [
+        {
+          "id": "digest",
+          "label": "计算摘要"
+        },
+        {
+          "id": "all",
+          "label": "全部算法"
+        }
+      ],
+      "sample": "hello",
+      "options": [
+        {
+          "id": "algorithm",
+          "label": "算法",
+          "type": "select",
+          "choices": [
+            {
+              "value": "sha256",
+              "label": "SHA-256"
+            },
+            {
+              "value": "sha512",
+              "label": "SHA-512"
+            },
+            {
+              "value": "md5",
+              "label": "MD5"
+            }
+          ],
+          "default": "sha256"
+        },
+        {
+          "id": "format",
+          "label": "摘要格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "hex",
+              "label": "小写 Hex"
+            },
+            {
+              "value": "upper",
+              "label": "大写 Hex"
+            },
+            {
+              "value": "base64",
+              "label": "Base64"
+            }
+          ],
+          "default": "hex"
+        },
+        {
+          "id": "expected",
+          "label": "期望摘要（可选）",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "bytes",
+      "keywords": "md5 sha256 sha512 hash"
+    },
+    {
+      "id": "hmac",
+      "category": "checksum",
+      "name": "HMAC",
+      "description": "使用密钥生成消息认证码。",
+      "operations": [
+        {
+          "id": "digest",
+          "label": "计算与比对"
+        }
+      ],
+      "sample": "hello",
+      "options": [
+        {
+          "id": "algorithm",
+          "label": "算法",
+          "type": "select",
+          "choices": [
+            {
+              "value": "sha256",
+              "label": "sha256"
+            },
+            {
+              "value": "sha512",
+              "label": "sha512"
+            }
+          ],
+          "default": "sha256"
+        },
+        {
+          "id": "key",
+          "label": "密钥",
+          "type": "password",
+          "default": "secret"
+        },
+        {
+          "id": "keyFormat",
+          "label": "密钥编码",
+          "type": "select",
+          "choices": [
+            {
+              "value": "text",
+              "label": "text"
+            },
+            {
+              "value": "hex",
+              "label": "hex"
+            },
+            {
+              "value": "base64",
+              "label": "base64"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "id": "format",
+          "label": "摘要格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "hex",
+              "label": "小写 Hex"
+            },
+            {
+              "value": "upper",
+              "label": "大写 Hex"
+            },
+            {
+              "value": "base64",
+              "label": "Base64"
+            }
+          ],
+          "default": "hex"
+        },
+        {
+          "id": "expected",
+          "label": "期望摘要（可选）",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "bytes",
+      "keywords": ""
+    },
+    {
+      "id": "crc",
+      "category": "checksum",
+      "name": "CRC 校验",
+      "description": "明确变体与参数，计算 CRC32。",
+      "operations": [
+        {
+          "id": "checksum",
+          "label": "计算校验和"
+        }
+      ],
+      "sample": "123456789",
+      "options": [
+        {
+          "id": "variant",
+          "label": "CRC32 变体",
+          "type": "select",
+          "choices": [
+            {
+              "value": "iso-hdlc",
+              "label": "ISO-HDLC"
+            },
+            {
+              "value": "castagnoli",
+              "label": "Castagnoli / CRC32C"
+            },
+            {
+              "value": "mpeg2",
+              "label": "MPEG-2"
+            }
+          ],
+          "default": "iso-hdlc"
+        },
+        {
+          "id": "expected",
+          "label": "期望 Hex（可选）",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "bytes",
+      "keywords": ""
+    },
+    {
+      "id": "text-stats",
+      "category": "text",
+      "name": "文本统计",
+      "description": "分别统计字节、码点、字符、词与行。",
+      "operations": [
+        {
+          "id": "stats",
+          "label": "统计"
+        }
+      ],
+      "sample": "你好，世界！\nHello, world 👨‍👩‍👧‍👦",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "lines",
+      "category": "text",
+      "name": "行处理",
+      "description": "去重、排序、筛选与逐行编辑。",
+      "operations": [
+        {
+          "id": "dedup",
+          "label": "去重"
+        },
+        {
+          "id": "sort",
+          "label": "排序"
+        },
+        {
+          "id": "remove-empty",
+          "label": "去空行"
+        },
+        {
+          "id": "filter",
+          "label": "筛选"
+        },
+        {
+          "id": "number",
+          "label": "加行号"
+        },
+        {
+          "id": "affix",
+          "label": "前后缀"
+        },
+        {
+          "id": "join",
+          "label": "合并"
+        },
+        {
+          "id": "split",
+          "label": "分隔"
+        }
+      ],
+      "sample": "apple\nbanana\napple\n\norange",
+      "options": [
+        {
+          "id": "ignoreCase",
+          "label": "忽略大小写",
+          "type": "checkbox",
+          "default": false,
+          "whenOps": [
+            "dedup",
+            "sort"
+          ]
+        },
+        {
+          "id": "descending",
+          "label": "降序",
+          "type": "checkbox",
+          "default": false,
+          "whenOps": [
+            "sort"
+          ]
+        },
+        {
+          "id": "pattern",
+          "label": "正则表达式",
+          "type": "text",
+          "default": "a",
+          "whenOps": [
+            "filter"
+          ]
+        },
+        {
+          "id": "invert",
+          "label": "反向筛选",
+          "type": "checkbox",
+          "default": false,
+          "whenOps": [
+            "filter"
+          ]
+        },
+        {
+          "id": "separator",
+          "label": "分隔符",
+          "type": "text",
+          "default": ", ",
+          "whenOps": [
+            "number",
+            "join",
+            "split"
+          ]
+        },
+        {
+          "id": "prefix",
+          "label": "前缀",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "affix"
+          ]
+        },
+        {
+          "id": "suffix",
+          "label": "后缀",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "affix"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "case",
+      "category": "text",
+      "name": "大小写与命名",
+      "description": "转换大小写与常用代码命名风格。",
+      "operations": [
+        {
+          "id": "camel",
+          "label": "camelCase"
+        },
+        {
+          "id": "pascal",
+          "label": "PascalCase"
+        },
+        {
+          "id": "snake",
+          "label": "snake_case"
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case"
+        },
+        {
+          "id": "upper",
+          "label": "大写"
+        },
+        {
+          "id": "lower",
+          "label": "小写"
+        },
+        {
+          "id": "title",
+          "label": "首字母大写"
+        }
+      ],
+      "sample": "hello kittray world",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "whitespace",
+      "category": "text",
+      "name": "空白与换行",
+      "description": "显式整理空白、换行和 BOM。",
+      "operations": [
+        {
+          "id": "trim",
+          "label": "行首尾清理"
+        },
+        {
+          "id": "collapse",
+          "label": "合并空白"
+        },
+        {
+          "id": "tabs-to-spaces",
+          "label": "Tab 转空格"
+        },
+        {
+          "id": "spaces-to-tabs",
+          "label": "空格转 Tab"
+        },
+        {
+          "id": "lf",
+          "label": "转 LF"
+        },
+        {
+          "id": "crlf",
+          "label": "转 CRLF"
+        },
+        {
+          "id": "bom",
+          "label": "检查 BOM"
+        }
+      ],
+      "sample": "  Hello   world  \n\tkittray\t",
+      "options": [
+        {
+          "id": "width",
+          "label": "Tab 宽度",
+          "type": "number",
+          "default": 4
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "diff",
+      "category": "text",
+      "name": "文本对比",
+      "description": "逐行与行内高亮对比两段文本。",
+      "operations": [
+        {
+          "id": "compare",
+          "label": "对比"
+        }
+      ],
+      "sample": "Hello world\nkittray v1",
+      "options": [
+        {
+          "id": "ignoreWhitespace",
+          "label": "忽略行首尾空白",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "secondary": "Hello, world!\nkittray v2",
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "regex",
+      "category": "text",
+      "name": "正则测试",
+      "description": "查看匹配与捕获组，预览替换结果。",
+      "operations": [
+        {
+          "id": "match",
+          "label": "查找匹配"
+        },
+        {
+          "id": "replace",
+          "label": "替换"
+        }
+      ],
+      "sample": "hello 123 world 456",
+      "options": [
+        {
+          "id": "pattern",
+          "label": "正则表达式",
+          "type": "text",
+          "default": "(\\w+)"
+        },
+        {
+          "id": "replacement",
+          "label": "替换内容",
+          "type": "text",
+          "default": "[$1]",
+          "whenOps": [
+            "replace"
+          ]
+        },
+        {
+          "id": "ignoreCase",
+          "label": "忽略大小写",
+          "type": "checkbox",
+          "default": false
+        },
+        {
+          "id": "multiline",
+          "label": "多行",
+          "type": "checkbox",
+          "default": false
+        },
+        {
+          "id": "dotAll",
+          "label": "点匹配换行",
+          "type": "checkbox",
+          "default": false
+        },
+        {
+          "id": "global",
+          "label": "全局替换",
+          "type": "checkbox",
+          "default": true,
+          "whenOps": [
+            "replace"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "uuid",
+      "category": "generator",
+      "name": "UUID 生成",
+      "description": "生成 UUID v4 / v7，支持批量导出。",
+      "operations": [
+        {
+          "id": "generate",
+          "label": "生成"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "version",
+          "label": "UUID 版本",
+          "type": "select",
+          "choices": [
+            {
+              "value": "v4",
+              "label": "v4"
+            },
+            {
+              "value": "v7",
+              "label": "v7"
+            }
+          ],
+          "default": "v4"
+        },
+        {
+          "id": "count",
+          "label": "生成数量",
+          "type": "number",
+          "default": 1
+        },
+        {
+          "id": "hyphens",
+          "label": "保留连字符",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "uppercase",
+          "label": "大写",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "secondary": null,
+      "inputKind": "none",
+      "keywords": ""
+    },
+    {
+      "id": "password",
+      "category": "generator",
+      "name": "密码生成",
+      "description": "使用安全随机源，满足选择的字符集。",
+      "operations": [
+        {
+          "id": "generate",
+          "label": "生成"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "length",
+          "label": "长度",
+          "type": "number",
+          "default": 20
+        },
+        {
+          "id": "count",
+          "label": "生成数量",
+          "type": "number",
+          "default": 1
+        },
+        {
+          "id": "lowercase",
+          "label": "小写字母",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "uppercase",
+          "label": "大写字母",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "digits",
+          "label": "数字",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "symbols",
+          "label": "符号",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "excludeAmbiguous",
+          "label": "排除易混淆字符",
+          "type": "checkbox",
+          "default": false
+        },
+        {
+          "id": "charset",
+          "label": "自定义字符集（覆盖以上选项）",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "id": "unique",
+          "label": "结果去重",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "secondary": null,
+      "inputKind": "none",
+      "keywords": ""
+    },
+    {
+      "id": "random",
+      "category": "generator",
+      "name": "随机数据",
+      "description": "生成范围内整数或自定义随机字符串。",
+      "operations": [
+        {
+          "id": "string",
+          "label": "字符串"
+        },
+        {
+          "id": "integer",
+          "label": "整数"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "length",
+          "label": "字符串长度",
+          "type": "number",
+          "default": 16,
+          "whenOps": [
+            "string"
+          ]
+        },
+        {
+          "id": "count",
+          "label": "生成数量",
+          "type": "number",
+          "default": 10
+        },
+        {
+          "id": "min",
+          "label": "最小整数",
+          "type": "text",
+          "default": "0",
+          "whenOps": [
+            "integer"
+          ]
+        },
+        {
+          "id": "max",
+          "label": "最大整数",
+          "type": "text",
+          "default": "100",
+          "whenOps": [
+            "integer"
+          ]
+        },
+        {
+          "id": "charset",
+          "label": "字符集",
+          "type": "text",
+          "default": "abcdefghijklmnopqrstuvwxyz0123456789",
+          "whenOps": [
+            "string"
+          ]
+        },
+        {
+          "id": "unique",
+          "label": "结果去重",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "secondary": null,
+      "inputKind": "none",
+      "keywords": ""
+    },
+    {
+      "id": "placeholder",
+      "category": "generator",
+      "name": "占位文本",
+      "description": "按段落与长度生成中文或英文内容。",
+      "operations": [
+        {
+          "id": "generate",
+          "label": "生成"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "language",
+          "label": "语言",
+          "type": "select",
+          "choices": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "英文"
+            }
+          ],
+          "default": "zh"
+        },
+        {
+          "id": "count",
+          "label": "生成数量",
+          "type": "number",
+          "default": 3
+        },
+        {
+          "id": "length",
+          "label": "每段字符数",
+          "type": "number",
+          "default": 120
+        },
+        {
+          "id": "format",
+          "label": "输出格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "text",
+              "label": "text"
+            },
+            {
+              "value": "markdown",
+              "label": "markdown"
+            }
+          ],
+          "default": "text"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "none",
+      "keywords": ""
+    },
+    {
+      "id": "qr",
+      "category": "image",
+      "name": "二维码生成",
+      "description": "本地生成二维码，支持 Wi-Fi 模板与导出。",
+      "operations": [
+        {
+          "id": "text",
+          "label": "文本 / URL"
+        },
+        {
+          "id": "wifi",
+          "label": "Wi-Fi"
+        }
+      ],
+      "sample": "https://example.com",
+      "options": [
+        {
+          "id": "level",
+          "label": "纠错等级",
+          "type": "select",
+          "choices": [
+            {
+              "value": "M",
+              "label": "M"
+            },
+            {
+              "value": "L",
+              "label": "L"
+            },
+            {
+              "value": "Q",
+              "label": "Q"
+            },
+            {
+              "value": "H",
+              "label": "H"
+            }
+          ],
+          "default": "M"
+        },
+        {
+          "id": "scale",
+          "label": "模块倍率",
+          "type": "number",
+          "default": 8
+        },
+        {
+          "id": "format",
+          "label": "导出格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "svg",
+              "label": "svg"
+            },
+            {
+              "value": "png",
+              "label": "png"
+            }
+          ],
+          "default": "svg"
+        },
+        {
+          "id": "security",
+          "label": "Wi-Fi 安全类型",
+          "type": "select",
+          "choices": [
+            {
+              "value": "WPA",
+              "label": "WPA"
+            },
+            {
+              "value": "WEP",
+              "label": "WEP"
+            },
+            {
+              "value": "nopass",
+              "label": "nopass"
+            }
+          ],
+          "default": "WPA",
+          "whenOps": [
+            "wifi"
+          ]
+        },
+        {
+          "id": "hidden",
+          "label": "隐藏网络",
+          "type": "checkbox",
+          "default": false,
+          "whenOps": [
+            "wifi"
+          ]
+        }
+      ],
+      "secondary": "Wi-Fi 密码",
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "qr-read",
+      "category": "image",
+      "name": "二维码识别",
+      "description": "读取图片中的二维码，支持多个结果。",
+      "operations": [
+        {
+          "id": "decode",
+          "label": "识别"
+        }
+      ],
+      "sample": "",
+      "options": [],
+      "secondary": null,
+      "inputKind": "image",
+      "keywords": ""
+    },
+    {
+      "id": "barcode",
+      "category": "image",
+      "name": "条码生成",
+      "description": "Code128 B、EAN13 与 Code39。",
+      "operations": [
+        {
+          "id": "generate",
+          "label": "生成"
+        }
+      ],
+      "sample": "KITTRAY2026",
+      "options": [
+        {
+          "id": "type",
+          "label": "条码类型",
+          "type": "select",
+          "choices": [
+            {
+              "value": "code128",
+              "label": "Code128 B"
+            },
+            {
+              "value": "ean13",
+              "label": "EAN13（12/13 位）"
+            },
+            {
+              "value": "code39",
+              "label": "Code39"
+            }
+          ],
+          "default": "code128"
+        },
+        {
+          "id": "height",
+          "label": "高度",
+          "type": "number",
+          "default": 100
+        },
+        {
+          "id": "scale",
+          "label": "模块倍率",
+          "type": "number",
+          "default": 2
+        },
+        {
+          "id": "format",
+          "label": "导出格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "svg",
+              "label": "svg"
+            },
+            {
+              "value": "png",
+              "label": "png"
+            }
+          ],
+          "default": "svg"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "image-resize",
+      "category": "image",
+      "name": "图像尺寸与裁剪",
+      "description": "读取图片尺寸，缩放、裁剪或旋转。",
+      "operations": [
+        {
+          "id": "resize",
+          "label": "调整尺寸"
+        },
+        {
+          "id": "crop",
+          "label": "裁剪"
+        },
+        {
+          "id": "rotate",
+          "label": "旋转"
+        },
+        {
+          "id": "info",
+          "label": "图片信息"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "width",
+          "label": "宽度",
+          "type": "number",
+          "default": 320,
+          "whenOps": [
+            "resize",
+            "crop"
+          ]
+        },
+        {
+          "id": "height",
+          "label": "高度",
+          "type": "number",
+          "default": 240,
+          "whenOps": [
+            "resize",
+            "crop"
+          ]
+        },
+        {
+          "id": "x",
+          "label": "左侧坐标",
+          "type": "number",
+          "default": 0,
+          "whenOps": [
+            "crop"
+          ]
+        },
+        {
+          "id": "y",
+          "label": "顶部坐标",
+          "type": "number",
+          "default": 0,
+          "whenOps": [
+            "crop"
+          ]
+        },
+        {
+          "id": "keepAspect",
+          "label": "保持比例",
+          "type": "checkbox",
+          "default": true,
+          "whenOps": [
+            "resize"
+          ]
+        },
+        {
+          "id": "angle",
+          "label": "旋转角度",
+          "type": "select",
+          "choices": [
+            {
+              "value": "90",
+              "label": "90"
+            },
+            {
+              "value": "180",
+              "label": "180"
+            },
+            {
+              "value": "270",
+              "label": "270"
+            }
+          ],
+          "default": "90",
+          "whenOps": [
+            "rotate"
+          ]
+        },
+        {
+          "id": "format",
+          "label": "输出格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "png",
+              "label": "png"
+            },
+            {
+              "value": "jpeg",
+              "label": "jpeg"
+            },
+            {
+              "value": "webp",
+              "label": "webp"
+            },
+            {
+              "value": "bmp",
+              "label": "bmp"
+            }
+          ],
+          "default": "png"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "image",
+      "keywords": ""
+    },
+    {
+      "id": "image-convert",
+      "category": "image",
+      "name": "图像格式与压缩",
+      "description": "本地转换 PNG、JPEG、WebP、BMP。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换与压缩"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "format",
+          "label": "输出格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "png",
+              "label": "png"
+            },
+            {
+              "value": "jpeg",
+              "label": "jpeg"
+            },
+            {
+              "value": "webp",
+              "label": "webp"
+            },
+            {
+              "value": "bmp",
+              "label": "bmp"
+            }
+          ],
+          "default": "png"
+        },
+        {
+          "id": "quality",
+          "label": "JPEG 质量",
+          "type": "number",
+          "default": 85
+        },
+        {
+          "id": "background",
+          "label": "JPEG 透明区域底色",
+          "type": "select",
+          "choices": [
+            {
+              "value": "white",
+              "label": "白色"
+            },
+            {
+              "value": "black",
+              "label": "黑色"
+            }
+          ],
+          "default": "white"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "image",
+      "keywords": ""
+    },
+    {
+      "id": "url",
+      "category": "web",
+      "name": "URL 解析与构建",
+      "description": "查看结构，编辑并保留重复查询参数。",
+      "operations": [
+        {
+          "id": "parse",
+          "label": "结构解析"
+        },
+        {
+          "id": "query",
+          "label": "Query 编辑"
+        },
+        {
+          "id": "build",
+          "label": "构建 URL"
+        }
+      ],
+      "sample": "https://example.com:8443/docs?q=hello&tag=rust&tag=wasm#start",
+      "options": [
+        {
+          "id": "scheme",
+          "label": "协议（空为保留）",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "build"
+          ]
+        },
+        {
+          "id": "host",
+          "label": "主机（空为保留）",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "build"
+          ]
+        },
+        {
+          "id": "port",
+          "label": "端口（空为保留）",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "build"
+          ]
+        },
+        {
+          "id": "path",
+          "label": "路径（空为保留）",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "build"
+          ]
+        },
+        {
+          "id": "fragment",
+          "label": "Fragment（空为保留）",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "build"
+          ]
+        }
+      ],
+      "secondary": "[[\"q\",\"hello\"],[\"tag\",\"rust\"],[\"tag\",\"wasm\"]]",
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "jwt",
+      "category": "web",
+      "name": "JWT 查看",
+      "description": "仅解码查看内容，不验证签名。",
+      "operations": [
+        {
+          "id": "inspect",
+          "label": "查看"
+        }
+      ],
+      "sample": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiVG9vbGtpdHMiLCJpYXQiOjE3MDAwMDAwMDB9.demo",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "ip",
+      "category": "web",
+      "name": "IP 与 CIDR",
+      "description": "查看网段范围、地址数量与数值表示。",
+      "operations": [
+        {
+          "id": "inspect",
+          "label": "解析"
+        }
+      ],
+      "sample": "192.168.1.10/24",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": "ipv4 ipv6 subnet cidr 掩码"
+    },
+    {
+      "id": "http-status",
+      "category": "web",
+      "name": "HTTP 状态码",
+      "description": "离线查询标准状态码与含义。",
+      "operations": [
+        {
+          "id": "search",
+          "label": "查询"
+        }
+      ],
+      "sample": "404",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "mime",
+      "category": "web",
+      "name": "MIME 查询",
+      "description": "通过扩展名或 MIME 类型双向查询。",
+      "operations": [
+        {
+          "id": "search",
+          "label": "查询"
+        }
+      ],
+      "sample": "json",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "radix",
+      "category": "converter",
+      "name": "进制转换",
+      "description": "精确整数转换，支持位宽与补码解释。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "255",
+      "options": [
+        {
+          "id": "from",
+          "label": "来源进制",
+          "type": "select",
+          "choices": [
+            {
+              "value": "10",
+              "label": "十进制"
+            },
+            {
+              "value": "2",
+              "label": "二进制"
+            },
+            {
+              "value": "8",
+              "label": "八进制"
+            },
+            {
+              "value": "16",
+              "label": "十六进制"
+            }
+          ],
+          "default": "10"
+        },
+        {
+          "id": "width",
+          "label": "位宽",
+          "type": "number",
+          "default": 64
+        },
+        {
+          "id": "signed",
+          "label": "有符号补码",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "storage",
+      "category": "converter",
+      "name": "存储大小换算",
+      "description": "区分十进制与二进制存储单位。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "1024",
+      "options": [
+        {
+          "id": "from",
+          "label": "来源单位",
+          "type": "select",
+          "choices": [
+            {
+              "value": "B",
+              "label": "B"
+            },
+            {
+              "value": "kB",
+              "label": "kB"
+            },
+            {
+              "value": "MB",
+              "label": "MB"
+            },
+            {
+              "value": "GB",
+              "label": "GB"
+            },
+            {
+              "value": "TB",
+              "label": "TB"
+            },
+            {
+              "value": "PB",
+              "label": "PB"
+            },
+            {
+              "value": "KiB",
+              "label": "KiB"
+            },
+            {
+              "value": "MiB",
+              "label": "MiB"
+            },
+            {
+              "value": "GiB",
+              "label": "GiB"
+            },
+            {
+              "value": "TiB",
+              "label": "TiB"
+            },
+            {
+              "value": "PiB",
+              "label": "PiB"
+            }
+          ],
+          "default": "MB"
+        },
+        {
+          "id": "precision",
+          "label": "小数位数",
+          "type": "number",
+          "default": 6
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "units",
+      "category": "converter",
+      "name": "通用单位换算",
+      "description": "长度、质量、面积、体积、温度与时长。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "1000",
+      "options": [
+        {
+          "id": "from",
+          "label": "来源单位",
+          "type": "select",
+          "choices": [
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            },
+            {
+              "value": "km",
+              "label": "km"
+            },
+            {
+              "value": "in",
+              "label": "in"
+            },
+            {
+              "value": "ft",
+              "label": "ft"
+            },
+            {
+              "value": "yd",
+              "label": "yd"
+            },
+            {
+              "value": "mi",
+              "label": "mi"
+            },
+            {
+              "value": "mg",
+              "label": "mg"
+            },
+            {
+              "value": "g",
+              "label": "g"
+            },
+            {
+              "value": "kg",
+              "label": "kg"
+            },
+            {
+              "value": "t",
+              "label": "t"
+            },
+            {
+              "value": "lb",
+              "label": "lb"
+            },
+            {
+              "value": "oz",
+              "label": "oz"
+            },
+            {
+              "value": "mm2",
+              "label": "mm2"
+            },
+            {
+              "value": "cm2",
+              "label": "cm2"
+            },
+            {
+              "value": "m2",
+              "label": "m2"
+            },
+            {
+              "value": "km2",
+              "label": "km2"
+            },
+            {
+              "value": "ha",
+              "label": "ha"
+            },
+            {
+              "value": "mL",
+              "label": "mL"
+            },
+            {
+              "value": "L",
+              "label": "L"
+            },
+            {
+              "value": "m3",
+              "label": "m3"
+            },
+            {
+              "value": "ms",
+              "label": "ms"
+            },
+            {
+              "value": "s",
+              "label": "s"
+            },
+            {
+              "value": "min",
+              "label": "min"
+            },
+            {
+              "value": "h",
+              "label": "h"
+            },
+            {
+              "value": "day",
+              "label": "day"
+            },
+            {
+              "value": "week",
+              "label": "week"
+            },
+            {
+              "value": "C",
+              "label": "C"
+            },
+            {
+              "value": "F",
+              "label": "F"
+            },
+            {
+              "value": "K",
+              "label": "K"
+            }
+          ],
+          "default": "m"
+        },
+        {
+          "id": "to",
+          "label": "目标单位",
+          "type": "select",
+          "choices": [
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            },
+            {
+              "value": "km",
+              "label": "km"
+            },
+            {
+              "value": "in",
+              "label": "in"
+            },
+            {
+              "value": "ft",
+              "label": "ft"
+            },
+            {
+              "value": "yd",
+              "label": "yd"
+            },
+            {
+              "value": "mi",
+              "label": "mi"
+            },
+            {
+              "value": "mg",
+              "label": "mg"
+            },
+            {
+              "value": "g",
+              "label": "g"
+            },
+            {
+              "value": "kg",
+              "label": "kg"
+            },
+            {
+              "value": "t",
+              "label": "t"
+            },
+            {
+              "value": "lb",
+              "label": "lb"
+            },
+            {
+              "value": "oz",
+              "label": "oz"
+            },
+            {
+              "value": "mm2",
+              "label": "mm2"
+            },
+            {
+              "value": "cm2",
+              "label": "cm2"
+            },
+            {
+              "value": "m2",
+              "label": "m2"
+            },
+            {
+              "value": "km2",
+              "label": "km2"
+            },
+            {
+              "value": "ha",
+              "label": "ha"
+            },
+            {
+              "value": "mL",
+              "label": "mL"
+            },
+            {
+              "value": "L",
+              "label": "L"
+            },
+            {
+              "value": "m3",
+              "label": "m3"
+            },
+            {
+              "value": "ms",
+              "label": "ms"
+            },
+            {
+              "value": "s",
+              "label": "s"
+            },
+            {
+              "value": "min",
+              "label": "min"
+            },
+            {
+              "value": "h",
+              "label": "h"
+            },
+            {
+              "value": "day",
+              "label": "day"
+            },
+            {
+              "value": "week",
+              "label": "week"
+            },
+            {
+              "value": "C",
+              "label": "C"
+            },
+            {
+              "value": "F",
+              "label": "F"
+            },
+            {
+              "value": "K",
+              "label": "K"
+            }
+          ],
+          "default": "km"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "color",
+      "category": "converter",
+      "name": "颜色转换",
+      "description": "HEX、RGB、HSL 与透明度互转。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "#3b82f6",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "calculator",
+      "category": "converter",
+      "name": "表达式计算",
+      "description": "高精度十进制计算，不执行任意代码。",
+      "operations": [
+        {
+          "id": "calculate",
+          "label": "计算"
+        }
+      ],
+      "sample": "(0.1 + 0.2) * 100 + sqrt(144)",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": "计算器 calculator math"
+    },
+    {
+      "id": "markdown",
+      "category": "office",
+      "name": "Markdown 工具",
+      "description": "编辑与安全预览，支持表格和任务列表。",
+      "operations": [
+        {
+          "id": "render",
+          "label": "预览 / HTML"
+        }
+      ],
+      "sample": "# Hello, kittray\n\n一个本地优先的工具箱。\n\n- [x] CLI\n- [x] Web\n- [x] Desktop\n\n```rust\nfn main() { println!(\"Hello\"); }\n```",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "table",
+      "category": "office",
+      "name": "表格排版",
+      "description": "粘贴表格数据，输出 Markdown 表格。",
+      "operations": [
+        {
+          "id": "format",
+          "label": "排版"
+        }
+      ],
+      "sample": "名称\t语言\t平台\nkittray\tRust\tCLI / Web / Desktop",
+      "options": [
+        {
+          "id": "delimiter",
+          "label": "输入分隔符",
+          "type": "select",
+          "choices": [
+            {
+              "value": "tab",
+              "label": "Tab"
+            },
+            {
+              "value": ",",
+              "label": ","
+            },
+            {
+              "value": ";",
+              "label": ";"
+            }
+          ],
+          "default": "tab"
+        },
+        {
+          "id": "headers",
+          "label": "首行为表头",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "align",
+          "label": "对齐方式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "left",
+              "label": "左对齐"
+            },
+            {
+              "value": "center",
+              "label": "居中"
+            },
+            {
+              "value": "right",
+              "label": "右对齐"
+            }
+          ],
+          "default": "left"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "chinese",
+      "category": "office",
+      "name": "中文排版",
+      "description": "预览全半角、间距与标点的修改。",
+      "operations": [
+        {
+          "id": "spacing",
+          "label": "中英文间距"
+        },
+        {
+          "id": "halfwidth",
+          "label": "全角转半角"
+        },
+        {
+          "id": "fullwidth",
+          "label": "半角转全角"
+        },
+        {
+          "id": "punctuation",
+          "label": "中文标点"
+        }
+      ],
+      "sample": "使用Rust构建kittray,让工作更简单!",
+      "options": [],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    },
+    {
+      "id": "money",
+      "category": "office",
+      "name": "数字金额大写",
+      "description": "精确转换人民币大写金额，明确舍入规则。",
+      "operations": [
+        {
+          "id": "convert",
+          "label": "转换"
+        }
+      ],
+      "sample": "1234567.89",
+      "options": [
+        {
+          "id": "rounding",
+          "label": "超过两位小数时",
+          "type": "select",
+          "choices": [
+            {
+              "value": "exact",
+              "label": "报错，不舍入"
+            },
+            {
+              "value": "half-up",
+              "label": "四舍五入"
+            }
+          ],
+          "default": "exact"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "text",
+      "keywords": ""
+    }
+  ]
+}

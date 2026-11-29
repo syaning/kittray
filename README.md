@@ -1,0 +1,168 @@
+# kittray
+
+A local-first developer and office toolbox built with Rust. Version 0.1.0 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
+
+The name combines **kit** and **tray**: everyday tools kept within reach.
+
+- **Shared Rust core:** native execution for CLI and desktop; WebAssembly in a Web Worker for browsers.
+- **Local processing:** no account, application backend, input uploads, or telemetry. The web app works offline after its application resources have been cached.
+- **Shared interface:** search, categories, favorites, recent tools, session drafts, examples, copy, export, themes, and responsive layouts.
+- **English project documentation:** the current graphical interface and tool catalog use Chinese. Unicode and Chinese text samples are intentional functional test data.
+
+## Tools
+
+| Category              | Tools                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| Date and time         | Unix timestamps, time zones, date calculations, Cron inspection                        |
+| Data formats          | JSON, YAML, TOML, CSV, format conversion                                               |
+| Encoding and escaping | Base64, URL encoding, hexadecimal, Unicode escapes, HTML entities                      |
+| Digests and checksums | MD5 / SHA-256 / SHA-512, HMAC, CRC32                                                   |
+| Text processing       | Statistics, line operations, case conversion, whitespace, diff, regular expressions    |
+| Generators            | UUID, passwords, random data, placeholder text                                         |
+| Images and codes      | QR generation and reading, barcodes, image resizing and conversion                     |
+| Web and networking    | URL parsing and construction, JWT inspection, IP / CIDR, HTTP status codes, MIME types |
+| Conversion            | Number bases, storage sizes, physical units, colors, decimal expressions               |
+| Content and office    | Markdown, Markdown tables, Chinese typography, Chinese uppercase currency              |
+
+See [design.md](design.md) for the complete feature map and architecture. The executable interface is defined by `catalog.json`, `kittray list`, and `kittray describe <tool>`.
+
+## Quick start: CLI
+
+Use the standalone binary from a local release build, or build it with `pnpm build:cli`. The resulting executable is `target/release/kittray`.
+
+```sh
+./kittray list
+./kittray describe json
+./kittray json format --text '{"id":9007199254740993}'
+printf '%s' 'hello' | ./kittray base64 encode
+./kittray base64 decode --input payload.b64 --output decoded.bin
+./kittray hash sha256 --input archive.zip
+./kittray timestamp from-unix --text 0 --unit ms --to-tz Asia/Shanghai
+./kittray regex match --text 'hello 123' --set 'pattern=\d+'
+./kittray qr text --text 'https://example.com' --format png --output qr.png
+./kittray qr-read --input qr.png
+./kittray calculator --text '0.1 + 0.2'
+./kittray data-convert --text '{"name":"kittray"}' --set from=json --set to=yaml
+```
+
+- Syntax: `kittray <tool> [operation]`. Omit the operation to use the tool's first operation.
+- Use repeated `--set key=value` arguments or `--options '{...}'` to supply tool options.
+- Use `kittray describe <tool>` for available operations, defaults, and examples.
+- Provide input with `--text`, `--input`, or stdin. Tools with two inputs also accept `--secondary` or `--secondary-file`.
+- Use `--output-mode json` for a structured response; the default prints the tool result directly.
+- Use `--output` to write a file. Existing files require `--force`; input and output paths must differ.
+- Exit codes: `0` for success, `2` for invalid arguments or data, and `3` for I/O failures.
+- File and pipe hashing / Base64 use streaming I/O. Other complete inputs are limited to 64 MiB, text output to 20 MiB, with additional image limits.
+
+## Quick start: web
+
+After building, serve `web/dist` over HTTP(S):
+
+```sh
+pnpm preview
+```
+
+Alternatively, use any static server with the correct WASM MIME type:
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1 --directory web/dist
+```
+
+Open <http://127.0.0.1:4173>. Loading `index.html` directly with `file://` cannot initialize WASM and workers.
+
+The packaged web archive includes `start.py` and `start-web.command`. On macOS, double-click `start-web.command`, or run `python3 start.py` after extraction. This launcher uses the Python standard library and opens a local browser tab.
+
+The web app needs a complete first load before offline use. Its service worker caches application assets; tool calculations stay on the device. HTTPS is required for service workers on remote hosts; localhost works for development.
+
+## Build from source
+
+Prerequisites:
+
+- Rust stable and the `wasm32-unknown-unknown` target. This version was verified with Rust 1.97.1.
+- Node.js 20.19+ or 22.12+ and pnpm as pinned in `package.json`.
+- Python 3 for fixture generation, CLI tests, web archive packaging, and the standalone web launcher.
+- Platform build tools. macOS requires Xcode Command Line Tools; desktop packaging uses Tauri 2.
+
+```sh
+git clone git@github.com:syaning/kittray.git
+cd kittray
+
+rustup target add wasm32-unknown-unknown
+pnpm install --frozen-lockfile
+cargo install wasm-bindgen-cli --version 0.2.100 --locked --root .tools
+
+cargo test --workspace --locked
+pnpm build:cli
+pnpm build:web
+pnpm build:desktop
+pnpm release
+```
+
+`build:desktop` packages the existing `web/dist`; run `build:web` after changing the interface or Rust core. `build:ui` rebuilds only the interface and reuses the generated WASM. `build:desktop` creates the macOS DMG without Finder automation.
+
+The CLI and desktop application do not bundle Node.js, pnpm, or the Rust toolchain. Locally installed toolchains in `.tools/` are ignored by Git and must be installed separately on a fresh checkout.
+
+If a host application's embedded Node.js runtime rejects native modules because of a signing Team ID mismatch, use an official Node.js installation in `PATH`.
+
+## Development and verification
+
+```sh
+pnpm dev                   # Start the UI development server; build WASM first.
+pnpm preview               # Serve the production web build on port 4173.
+cargo test --workspace --locked
+cargo fmt --all --check
+pnpm exec tsc --noEmit
+python3 tests/cli.py        # Requires pnpm build:cli.
+pnpm test:web              # Requires pnpm preview and local Google Chrome.
+```
+
+- `catalog.json` is the shared tool catalog; `scripts/catalog.py` generates it.
+- `tests/vectors.json` contains 157 shared semantic vectors. Regenerate it with `python3 scripts/test-vectors.py` after intentional catalog changes.
+- Rust tests cover all operations, invalid input, streaming digests, QR round trips, and format-conversion types.
+- CLI tests cover the shared vectors, binary pipes, streaming files, and overwrite protection.
+- Browser tests run the shared vectors and all 96 UI operations, and verify exports, responsive layout, offline use, and legacy cache cleanup.
+- Reports and screenshots are written to `artifacts/` and are excluded from source control.
+
+## Build artifacts
+
+`pnpm release` collects locally built artifacts in `artifacts/release/`. Build CLI, web, and desktop first.
+
+| Artifact                                           | Purpose                                            |
+| -------------------------------------------------- | -------------------------------------------------- |
+| `kittray` / `kittray-cli-0.1.0-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
+| `kittray_0.1.0_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
+| `kittray_0.1.0_aarch64.app.zip`                    | macOS application archive                          |
+| `kittray-web-0.1.0.zip`                            | Static web app with a local launcher               |
+| `SHA256SUMS` / `release-manifest.json`             | File checksums and release metadata                |
+
+Version 0.1.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
+
+## Behavior and limits
+
+- JSON rejects duplicate keys and preserves number precision. Path lookup uses JSON Pointer.
+- JSON-to-YAML / TOML conversion fails explicitly when the target cannot preserve numeric precision or types. CSV fields are strings; nested objects are not supported in CSV output.
+- Dates use the bundled `chrono-tz` time-zone database. The CLI defaults to UTC; the UI can select a time zone. Ambiguous or nonexistent local times are checked; leap-second input is rejected.
+- Five- and six-field Cron use Unix weekday numbering (`0` / `7` = Sunday) and OR semantics when both day-of-month and weekday are restricted. Seven-field Cron includes a year, uses weekdays `1`–`7` and AND semantics, and does not implement all Quartz extensions.
+- Base64 is encoding; hashes are digests. MD5 is provided for legacy compatibility. JWT inspection does not verify signatures.
+- Regular expressions use Rust `regex`, without lookaround or backreferences. Patterns are limited to 8 KiB and input to 5 MiB. Expressions use a restricted decimal parser, not arbitrary code evaluation.
+- Diff input is limited to 256 KiB, 4,000 lines, and 4,096 bytes per line. JSON tree previews are limited to 1 MiB. Barcode content is limited to 128 bytes. CSV and line tools accept at most 100,000 rows / lines.
+- Image import supports PNG / JPEG / GIF / WebP / BMP / ICO; export supports PNG / JPEG / WebP / BMP. GIF reads the first frame. WebP output is lossless; the quality setting applies to JPEG.
+- Markdown previews remove scripts and remote media. Input and generated passwords remain in the current session; favorites, theme, and recent tool IDs are saved locally.
+
+## Repository layout
+
+```text
+crates/core/       Rust tool logic and incremental digests
+crates/cli/        Standalone command-line application
+crates/wasm/       WebAssembly bindings for browser workers
+apps/desktop/     Tauri host and native copy / save adapters
+web/              Shared React / TypeScript interface
+catalog.json      Categories, operations, options, and examples
+scripts/          Build, packaging, catalog, and license helpers
+tests/            Shared vectors and cross-platform verification
+design.md         Product design and technical architecture
+```
+
+## License
+
+MIT; see [LICENSE](LICENSE). Bundled dependency notices are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,2322 @@
+[
+  {
+    "name": "timestamp/from-unix",
+    "request": {
+      "tool": "timestamp",
+      "op": "from-unix",
+      "input": "0",
+      "secondary": "",
+      "options": {
+        "unit": "s",
+        "timezone": "UTC",
+        "rounding": "exact",
+        "disambiguation": "reject"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "timestamp/to-unix",
+    "request": {
+      "tool": "timestamp",
+      "op": "to-unix",
+      "input": "2026-11-28T12:00:00Z",
+      "secondary": "",
+      "options": {
+        "unit": "s",
+        "timezone": "UTC",
+        "rounding": "exact",
+        "disambiguation": "reject"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "timezone/convert",
+    "request": {
+      "tool": "timezone",
+      "op": "convert",
+      "input": "2026-11-28 09:00:00",
+      "secondary": "",
+      "options": {
+        "from": "Asia/Shanghai",
+        "targets": "UTC,America/New_York,Europe/London,Asia/Tokyo",
+        "disambiguation": "reject"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "datecalc/add",
+    "request": {
+      "tool": "datecalc",
+      "op": "add",
+      "input": "2026-11-28 12:00:00",
+      "secondary": "2026-12-01 12:00:00",
+      "options": {
+        "timezone": "UTC",
+        "amount": 7,
+        "unit": "days",
+        "disambiguation": "reject"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "datecalc/difference",
+    "request": {
+      "tool": "datecalc",
+      "op": "difference",
+      "input": "2026-11-28 12:00:00",
+      "secondary": "2026-12-01 12:00:00",
+      "options": {
+        "timezone": "UTC",
+        "amount": 7,
+        "unit": "days",
+        "disambiguation": "reject"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "datecalc/info",
+    "request": {
+      "tool": "datecalc",
+      "op": "info",
+      "input": "2026-11-28 12:00:00",
+      "secondary": "2026-12-01 12:00:00",
+      "options": {
+        "timezone": "UTC",
+        "amount": 7,
+        "unit": "days",
+        "disambiguation": "reject"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "cron/inspect",
+    "request": {
+      "tool": "cron",
+      "op": "inspect",
+      "input": "*/15 * * * *",
+      "secondary": "",
+      "options": {
+        "dialect": "unix5",
+        "timezone": "UTC",
+        "start": "2026-11-28T12:00:00Z",
+        "count": 10
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "json/format",
+    "request": {
+      "tool": "json",
+      "op": "format",
+      "input": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "secondary": "",
+      "options": {
+        "indent": "2",
+        "path": "/users/0/name"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "json/minify",
+    "request": {
+      "tool": "json",
+      "op": "minify",
+      "input": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "secondary": "",
+      "options": {
+        "indent": "2",
+        "path": "/users/0/name"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "json/validate",
+    "request": {
+      "tool": "json",
+      "op": "validate",
+      "input": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "secondary": "",
+      "options": {
+        "indent": "2",
+        "path": "/users/0/name"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "json/tree",
+    "request": {
+      "tool": "json",
+      "op": "tree",
+      "input": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "secondary": "",
+      "options": {
+        "indent": "2",
+        "path": "/users/0/name"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "json/sort",
+    "request": {
+      "tool": "json",
+      "op": "sort",
+      "input": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "secondary": "",
+      "options": {
+        "indent": "2",
+        "path": "/users/0/name"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "json/path",
+    "request": {
+      "tool": "json",
+      "op": "path",
+      "input": "{\"project\":\"kittray\",\"users\":[{\"name\":\"小明\",\"id\":9007199254740993}],\"ready\":true}",
+      "secondary": "",
+      "options": {
+        "indent": "2",
+        "path": "/users/0/name"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "yaml/format",
+    "request": {
+      "tool": "yaml",
+      "op": "format",
+      "input": "project: kittray\nfeatures:\n  - CLI\n  - Web\n  - Desktop\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "yaml/validate",
+    "request": {
+      "tool": "yaml",
+      "op": "validate",
+      "input": "project: kittray\nfeatures:\n  - CLI\n  - Web\n  - Desktop\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "yaml/inspect",
+    "request": {
+      "tool": "yaml",
+      "op": "inspect",
+      "input": "project: kittray\nfeatures:\n  - CLI\n  - Web\n  - Desktop\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "toml/format",
+    "request": {
+      "tool": "toml",
+      "op": "format",
+      "input": "[project]\nname = \"kittray\"\nversion = \"0.1.0\"\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "toml/validate",
+    "request": {
+      "tool": "toml",
+      "op": "validate",
+      "input": "[project]\nname = \"kittray\"\nversion = \"0.1.0\"\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "toml/inspect",
+    "request": {
+      "tool": "toml",
+      "op": "inspect",
+      "input": "[project]\nname = \"kittray\"\nversion = \"0.1.0\"\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "csv/preview",
+    "request": {
+      "tool": "csv",
+      "op": "preview",
+      "input": "name,role\nAlice,Developer\n小明,Designer",
+      "secondary": "",
+      "options": {
+        "delimiter": ",",
+        "headers": true,
+        "columns": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "csv/export",
+    "request": {
+      "tool": "csv",
+      "op": "export",
+      "input": "name,role\nAlice,Developer\n小明,Designer",
+      "secondary": "",
+      "options": {
+        "delimiter": ",",
+        "headers": true,
+        "columns": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "data-convert/convert",
+    "request": {
+      "tool": "data-convert",
+      "op": "convert",
+      "input": "{\"name\":\"kittray\",\"version\":\"0.1.0\"}",
+      "secondary": "",
+      "options": {
+        "from": "json",
+        "to": "yaml",
+        "delimiter": ",",
+        "headers": true,
+        "columns": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "base64/encode",
+    "request": {
+      "tool": "base64",
+      "op": "encode",
+      "input": "Hello, 世界",
+      "secondary": "",
+      "options": {
+        "urlSafe": false,
+        "padding": true,
+        "ignoreWhitespace": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "base64/decode",
+    "request": {
+      "tool": "base64",
+      "op": "decode",
+      "input": "SGVsbG8sIOS4lueVjA==",
+      "secondary": "",
+      "options": {
+        "urlSafe": false,
+        "padding": true,
+        "ignoreWhitespace": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "url-codec/encode",
+    "request": {
+      "tool": "url-codec",
+      "op": "encode",
+      "input": "hello world / 你好",
+      "secondary": "",
+      "options": {
+        "mode": "component"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "url-codec/decode",
+    "request": {
+      "tool": "url-codec",
+      "op": "decode",
+      "input": "hello%20world",
+      "secondary": "",
+      "options": {
+        "mode": "component"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "hex/encode",
+    "request": {
+      "tool": "hex",
+      "op": "encode",
+      "input": "Hello",
+      "secondary": "",
+      "options": {
+        "uppercase": false,
+        "separator": " "
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "hex/decode",
+    "request": {
+      "tool": "hex",
+      "op": "decode",
+      "input": "48 65 6c 6c 6f",
+      "secondary": "",
+      "options": {
+        "uppercase": false,
+        "separator": " "
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "unicode/encode",
+    "request": {
+      "tool": "unicode",
+      "op": "encode",
+      "input": "你好 👋",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "unicode/decode",
+    "request": {
+      "tool": "unicode",
+      "op": "decode",
+      "input": "\\u4f60\\u597d",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "unicode/codepoints",
+    "request": {
+      "tool": "unicode",
+      "op": "codepoints",
+      "input": "你好 👋",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "html-entity/encode",
+    "request": {
+      "tool": "html-entity",
+      "op": "encode",
+      "input": "<div title=\"Hello\">你好 & 世界</div>",
+      "secondary": "",
+      "options": {
+        "style": "named"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "html-entity/decode",
+    "request": {
+      "tool": "html-entity",
+      "op": "decode",
+      "input": "&lt;b&gt;hello&lt;/b&gt;",
+      "secondary": "",
+      "options": {
+        "style": "named"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "hash/digest",
+    "request": {
+      "tool": "hash",
+      "op": "digest",
+      "input": "hello",
+      "secondary": "",
+      "options": {
+        "algorithm": "sha256",
+        "format": "hex",
+        "expected": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "hash/all",
+    "request": {
+      "tool": "hash",
+      "op": "all",
+      "input": "hello",
+      "secondary": "",
+      "options": {
+        "algorithm": "sha256",
+        "format": "hex",
+        "expected": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "hmac/digest",
+    "request": {
+      "tool": "hmac",
+      "op": "digest",
+      "input": "hello",
+      "secondary": "",
+      "options": {
+        "algorithm": "sha256",
+        "key": "secret",
+        "keyFormat": "text",
+        "format": "hex",
+        "expected": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "crc/checksum",
+    "request": {
+      "tool": "crc",
+      "op": "checksum",
+      "input": "123456789",
+      "secondary": "",
+      "options": {
+        "variant": "iso-hdlc",
+        "expected": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "text-stats/stats",
+    "request": {
+      "tool": "text-stats",
+      "op": "stats",
+      "input": "你好，世界！\nHello, world 👨‍👩‍👧‍👦",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/dedup",
+    "request": {
+      "tool": "lines",
+      "op": "dedup",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/sort",
+    "request": {
+      "tool": "lines",
+      "op": "sort",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/remove-empty",
+    "request": {
+      "tool": "lines",
+      "op": "remove-empty",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/filter",
+    "request": {
+      "tool": "lines",
+      "op": "filter",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/number",
+    "request": {
+      "tool": "lines",
+      "op": "number",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/affix",
+    "request": {
+      "tool": "lines",
+      "op": "affix",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/join",
+    "request": {
+      "tool": "lines",
+      "op": "join",
+      "input": "apple\nbanana\napple\n\norange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "lines/split",
+    "request": {
+      "tool": "lines",
+      "op": "split",
+      "input": "apple, banana, orange",
+      "secondary": "",
+      "options": {
+        "ignoreCase": false,
+        "descending": false,
+        "pattern": "a",
+        "invert": false,
+        "separator": ", ",
+        "prefix": "",
+        "suffix": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/camel",
+    "request": {
+      "tool": "case",
+      "op": "camel",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/pascal",
+    "request": {
+      "tool": "case",
+      "op": "pascal",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/snake",
+    "request": {
+      "tool": "case",
+      "op": "snake",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/kebab",
+    "request": {
+      "tool": "case",
+      "op": "kebab",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/upper",
+    "request": {
+      "tool": "case",
+      "op": "upper",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/lower",
+    "request": {
+      "tool": "case",
+      "op": "lower",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "case/title",
+    "request": {
+      "tool": "case",
+      "op": "title",
+      "input": "hello kittray world",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/trim",
+    "request": {
+      "tool": "whitespace",
+      "op": "trim",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/collapse",
+    "request": {
+      "tool": "whitespace",
+      "op": "collapse",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/tabs-to-spaces",
+    "request": {
+      "tool": "whitespace",
+      "op": "tabs-to-spaces",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/spaces-to-tabs",
+    "request": {
+      "tool": "whitespace",
+      "op": "spaces-to-tabs",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/lf",
+    "request": {
+      "tool": "whitespace",
+      "op": "lf",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/crlf",
+    "request": {
+      "tool": "whitespace",
+      "op": "crlf",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "whitespace/bom",
+    "request": {
+      "tool": "whitespace",
+      "op": "bom",
+      "input": "  Hello   world  \n\tkittray\t",
+      "secondary": "",
+      "options": {
+        "width": 4
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "diff/compare",
+    "request": {
+      "tool": "diff",
+      "op": "compare",
+      "input": "Hello world\nkittray v1",
+      "secondary": "Hello, world!\nkittray v2",
+      "options": {
+        "ignoreWhitespace": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "regex/match",
+    "request": {
+      "tool": "regex",
+      "op": "match",
+      "input": "hello 123 world 456",
+      "secondary": "",
+      "options": {
+        "pattern": "(\\w+)",
+        "replacement": "[$1]",
+        "ignoreCase": false,
+        "multiline": false,
+        "dotAll": false,
+        "global": true
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "regex/replace",
+    "request": {
+      "tool": "regex",
+      "op": "replace",
+      "input": "hello 123 world 456",
+      "secondary": "",
+      "options": {
+        "pattern": "(\\w+)",
+        "replacement": "[$1]",
+        "ignoreCase": false,
+        "multiline": false,
+        "dotAll": false,
+        "global": true
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "uuid/generate",
+    "request": {
+      "tool": "uuid",
+      "op": "generate",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "version": "v4",
+        "count": 1,
+        "hyphens": true,
+        "uppercase": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "password/generate",
+    "request": {
+      "tool": "password",
+      "op": "generate",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "length": 20,
+        "count": 1,
+        "lowercase": true,
+        "uppercase": true,
+        "digits": true,
+        "symbols": true,
+        "excludeAmbiguous": false,
+        "charset": "",
+        "unique": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "random/string",
+    "request": {
+      "tool": "random",
+      "op": "string",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "length": 16,
+        "count": 10,
+        "min": "0",
+        "max": "100",
+        "charset": "abcdefghijklmnopqrstuvwxyz0123456789",
+        "unique": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "random/integer",
+    "request": {
+      "tool": "random",
+      "op": "integer",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "length": 16,
+        "count": 10,
+        "min": "0",
+        "max": "100",
+        "charset": "abcdefghijklmnopqrstuvwxyz0123456789",
+        "unique": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "placeholder/generate",
+    "request": {
+      "tool": "placeholder",
+      "op": "generate",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "language": "zh",
+        "count": 3,
+        "length": 120,
+        "format": "text"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "qr/text",
+    "request": {
+      "tool": "qr",
+      "op": "text",
+      "input": "https://example.com",
+      "secondary": "Wi-Fi 密码",
+      "options": {
+        "level": "M",
+        "scale": 8,
+        "format": "svg",
+        "security": "WPA",
+        "hidden": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "qr/wifi",
+    "request": {
+      "tool": "qr",
+      "op": "wifi",
+      "input": "https://example.com",
+      "secondary": "Wi-Fi 密码",
+      "options": {
+        "level": "M",
+        "scale": 8,
+        "format": "svg",
+        "security": "WPA",
+        "hidden": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "qr-read/decode",
+    "request": {
+      "tool": "qr-read",
+      "op": "decode",
+      "input": "",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "barcode/generate",
+    "request": {
+      "tool": "barcode",
+      "op": "generate",
+      "input": "KITTRAY2026",
+      "secondary": "",
+      "options": {
+        "type": "code128",
+        "height": 100,
+        "scale": 2,
+        "format": "svg"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-resize/resize",
+    "request": {
+      "tool": "image-resize",
+      "op": "resize",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "width": 320,
+        "height": 240,
+        "x": 0,
+        "y": 0,
+        "keepAspect": true,
+        "angle": "90",
+        "format": "png"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-resize/crop",
+    "request": {
+      "tool": "image-resize",
+      "op": "crop",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "width": 320,
+        "height": 240,
+        "x": 0,
+        "y": 0,
+        "keepAspect": true,
+        "angle": "90",
+        "format": "png"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-resize/rotate",
+    "request": {
+      "tool": "image-resize",
+      "op": "rotate",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "width": 320,
+        "height": 240,
+        "x": 0,
+        "y": 0,
+        "keepAspect": true,
+        "angle": "90",
+        "format": "png"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-resize/info",
+    "request": {
+      "tool": "image-resize",
+      "op": "info",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "width": 320,
+        "height": 240,
+        "x": 0,
+        "y": 0,
+        "keepAspect": true,
+        "angle": "90",
+        "format": "png"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-convert/convert",
+    "request": {
+      "tool": "image-convert",
+      "op": "convert",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "format": "png",
+        "quality": 85,
+        "background": "white"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "url/parse",
+    "request": {
+      "tool": "url",
+      "op": "parse",
+      "input": "https://example.com:8443/docs?q=hello&tag=rust&tag=wasm#start",
+      "secondary": "[[\"q\",\"hello\"],[\"tag\",\"rust\"],[\"tag\",\"wasm\"]]",
+      "options": {
+        "scheme": "",
+        "host": "",
+        "port": "",
+        "path": "",
+        "fragment": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "url/query",
+    "request": {
+      "tool": "url",
+      "op": "query",
+      "input": "https://example.com:8443/docs?q=hello&tag=rust&tag=wasm#start",
+      "secondary": "[[\"q\",\"hello\"],[\"tag\",\"rust\"],[\"tag\",\"wasm\"]]",
+      "options": {
+        "scheme": "",
+        "host": "",
+        "port": "",
+        "path": "",
+        "fragment": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "url/build",
+    "request": {
+      "tool": "url",
+      "op": "build",
+      "input": "https://example.com:8443/docs?q=hello&tag=rust&tag=wasm#start",
+      "secondary": "[[\"q\",\"hello\"],[\"tag\",\"rust\"],[\"tag\",\"wasm\"]]",
+      "options": {
+        "scheme": "",
+        "host": "",
+        "port": "",
+        "path": "",
+        "fragment": ""
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "jwt/inspect",
+    "request": {
+      "tool": "jwt",
+      "op": "inspect",
+      "input": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiVG9vbGtpdHMiLCJpYXQiOjE3MDAwMDAwMDB9.demo",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "ip/inspect",
+    "request": {
+      "tool": "ip",
+      "op": "inspect",
+      "input": "192.168.1.10/24",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "http-status/search",
+    "request": {
+      "tool": "http-status",
+      "op": "search",
+      "input": "404",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "mime/search",
+    "request": {
+      "tool": "mime",
+      "op": "search",
+      "input": "json",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "radix/convert",
+    "request": {
+      "tool": "radix",
+      "op": "convert",
+      "input": "255",
+      "secondary": "",
+      "options": {
+        "from": "10",
+        "width": 64,
+        "signed": false
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "storage/convert",
+    "request": {
+      "tool": "storage",
+      "op": "convert",
+      "input": "1024",
+      "secondary": "",
+      "options": {
+        "from": "MB",
+        "precision": 6
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "units/convert",
+    "request": {
+      "tool": "units",
+      "op": "convert",
+      "input": "1000",
+      "secondary": "",
+      "options": {
+        "from": "m",
+        "to": "km"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "color/convert",
+    "request": {
+      "tool": "color",
+      "op": "convert",
+      "input": "#3b82f6",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "calculator/calculate",
+    "request": {
+      "tool": "calculator",
+      "op": "calculate",
+      "input": "(0.1 + 0.2) * 100 + sqrt(144)",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "markdown/render",
+    "request": {
+      "tool": "markdown",
+      "op": "render",
+      "input": "# Hello, kittray\n\n一个本地优先的工具箱。\n\n- [x] CLI\n- [x] Web\n- [x] Desktop\n\n```rust\nfn main() { println!(\"Hello\"); }\n```",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "table/format",
+    "request": {
+      "tool": "table",
+      "op": "format",
+      "input": "名称\t语言\t平台\nkittray\tRust\tCLI / Web / Desktop",
+      "secondary": "",
+      "options": {
+        "delimiter": "tab",
+        "headers": true,
+        "align": "left"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "chinese/spacing",
+    "request": {
+      "tool": "chinese",
+      "op": "spacing",
+      "input": "使用Rust构建kittray,让工作更简单!",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "chinese/halfwidth",
+    "request": {
+      "tool": "chinese",
+      "op": "halfwidth",
+      "input": "使用Rust构建kittray,让工作更简单!",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "chinese/fullwidth",
+    "request": {
+      "tool": "chinese",
+      "op": "fullwidth",
+      "input": "使用Rust构建kittray,让工作更简单!",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "chinese/punctuation",
+    "request": {
+      "tool": "chinese",
+      "op": "punctuation",
+      "input": "使用Rust构建kittray,让工作更简单!",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "money/convert",
+    "request": {
+      "tool": "money",
+      "op": "convert",
+      "input": "1234567.89",
+      "secondary": "",
+      "options": {
+        "rounding": "exact"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "sha256 known vector",
+    "request": {
+      "tool": "hash",
+      "op": "",
+      "input": "hello",
+      "secondary": "",
+      "options": {
+        "algorithm": "sha256"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+  },
+  {
+    "name": "md5 empty bytes",
+    "request": {
+      "tool": "hash",
+      "op": "",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "algorithm": "md5"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  {
+    "name": "base64 unicode",
+    "request": {
+      "tool": "base64",
+      "op": "",
+      "input": "你好",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "5L2g5aW9"
+  },
+  {
+    "name": "base64 preserves newline",
+    "request": {
+      "tool": "base64",
+      "op": "",
+      "input": "hello\n",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "aGVsbG8K"
+  },
+  {
+    "name": "strict padding",
+    "request": {
+      "tool": "base64",
+      "op": "decode",
+      "input": "aA",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "binary decode",
+    "request": {
+      "tool": "base64",
+      "op": "decode",
+      "input": "/w==",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "非 UTF-8"
+  },
+  {
+    "name": "json large integer",
+    "request": {
+      "tool": "json",
+      "op": "minify",
+      "input": "{\"n\":9007199254740993123456789}",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "{\"n\":9007199254740993123456789}"
+  },
+  {
+    "name": "json duplicate",
+    "request": {
+      "tool": "json",
+      "op": "",
+      "input": "{\"a\":1,\"a\":2}",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "json nested duplicate",
+    "request": {
+      "tool": "json",
+      "op": "",
+      "input": "{\"a\":{\"x\":1,\"x\":2}}",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "json invalid",
+    "request": {
+      "tool": "json",
+      "op": "",
+      "input": "{\"a\":}",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "json high precision",
+    "request": {
+      "tool": "json",
+      "op": "minify",
+      "input": "{\"n\":0.12345678901234567890123456789}",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "0.12345678901234567890123456789"
+  },
+  {
+    "name": "json key order",
+    "request": {
+      "tool": "json",
+      "op": "minify",
+      "input": "{\"z\":1,\"a\":2}",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "{\"z\":1,\"a\":2}"
+  },
+  {
+    "name": "json missing pointer",
+    "request": {
+      "tool": "json",
+      "op": "path",
+      "input": "{\"a\":1}",
+      "secondary": "",
+      "options": {
+        "path": "/missing"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "negative epoch ns",
+    "request": {
+      "tool": "timestamp",
+      "op": "from-unix",
+      "input": "-1",
+      "secondary": "",
+      "options": {
+        "unit": "ns"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "1969-12-31T23:59:59.999999999"
+  },
+  {
+    "name": "epoch shanghai",
+    "request": {
+      "tool": "timestamp",
+      "op": "from-unix",
+      "input": "0",
+      "secondary": "",
+      "options": {
+        "unit": "ms",
+        "timezone": "Asia/Shanghai"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "1970-01-01T08:00:00+08:00"
+  },
+  {
+    "name": "ambiguous DST",
+    "request": {
+      "tool": "timestamp",
+      "op": "to-unix",
+      "input": "2026-11-01 01:30:00",
+      "secondary": "",
+      "options": {
+        "timezone": "America/New_York"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "missing DST",
+    "request": {
+      "tool": "timestamp",
+      "op": "to-unix",
+      "input": "2026-03-08 02:30:00",
+      "secondary": "",
+      "options": {
+        "timezone": "America/New_York"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "invalid date",
+    "request": {
+      "tool": "timestamp",
+      "op": "to-unix",
+      "input": "2026-02-30",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "precision loss",
+    "request": {
+      "tool": "timestamp",
+      "op": "to-unix",
+      "input": "1970-01-01T00:00:00.001Z",
+      "secondary": "",
+      "options": {
+        "unit": "s"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "decimal precision",
+    "request": {
+      "tool": "calculator",
+      "op": "",
+      "input": "0.1 + 0.2",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "0.3"
+  },
+  {
+    "name": "calculator precedence",
+    "request": {
+      "tool": "calculator",
+      "op": "",
+      "input": "-2^2 + 3*4",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "8"
+  },
+  {
+    "name": "calculator right exponent",
+    "request": {
+      "tool": "calculator",
+      "op": "",
+      "input": "2^3^2",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "512"
+  },
+  {
+    "name": "calculator div zero",
+    "request": {
+      "tool": "calculator",
+      "op": "",
+      "input": "1/0",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "calculator code blocked",
+    "request": {
+      "tool": "calculator",
+      "op": "",
+      "input": "process.exit()",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "units m km",
+    "request": {
+      "tool": "units",
+      "op": "",
+      "input": "1000",
+      "secondary": "",
+      "options": {
+        "from": "m",
+        "to": "km"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "1"
+  },
+  {
+    "name": "units freezing",
+    "request": {
+      "tool": "units",
+      "op": "",
+      "input": "32",
+      "secondary": "",
+      "options": {
+        "from": "F",
+        "to": "C"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "0"
+  },
+  {
+    "name": "cross dimension",
+    "request": {
+      "tool": "units",
+      "op": "",
+      "input": "1",
+      "secondary": "",
+      "options": {
+        "from": "m",
+        "to": "kg"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "radix signed",
+    "request": {
+      "tool": "radix",
+      "op": "",
+      "input": "ff",
+      "secondary": "",
+      "options": {
+        "from": 16,
+        "width": 8,
+        "signed": true
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "\"decimal\": \"-1\""
+  },
+  {
+    "name": "radix overflow",
+    "request": {
+      "tool": "radix",
+      "op": "",
+      "input": "256",
+      "secondary": "",
+      "options": {
+        "from": 10,
+        "width": 8
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "crc standard",
+    "request": {
+      "tool": "crc",
+      "op": "",
+      "input": "123456789",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "cbf43926"
+  },
+  {
+    "name": "unicode surrogate",
+    "request": {
+      "tool": "unicode",
+      "op": "decode",
+      "input": "\\ud83d\\udc4b",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "👋"
+  },
+  {
+    "name": "unicode unpaired surrogate",
+    "request": {
+      "tool": "unicode",
+      "op": "decode",
+      "input": "\\ud83d",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "form plus",
+    "request": {
+      "tool": "url-codec",
+      "op": "decode",
+      "input": "a+b%2Bc",
+      "secondary": "",
+      "options": {
+        "mode": "form"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "a b+c"
+  },
+  {
+    "name": "url malformed percent",
+    "request": {
+      "tool": "url-codec",
+      "op": "decode",
+      "input": "a%ZZ",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "dedup order",
+    "request": {
+      "tool": "lines",
+      "op": "dedup",
+      "input": "b\na\nb\nc",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "b\na\nc"
+  },
+  {
+    "name": "money basic",
+    "request": {
+      "tool": "money",
+      "op": "",
+      "input": "10001.05",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "壹万零壹元零伍分"
+  },
+  {
+    "name": "money zero",
+    "request": {
+      "tool": "money",
+      "op": "",
+      "input": "0",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "零元整"
+  },
+  {
+    "name": "money invalid precision",
+    "request": {
+      "tool": "money",
+      "op": "",
+      "input": "1.234",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "money half-up",
+    "request": {
+      "tool": "money",
+      "op": "",
+      "input": "1.235",
+      "secondary": "",
+      "options": {
+        "rounding": "half-up"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "壹元贰角肆分"
+  },
+  {
+    "name": "ip v6 zero",
+    "request": {
+      "tool": "ip",
+      "op": "",
+      "input": "::/0",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "340282366920938463463374607431768211456"
+  },
+  {
+    "name": "invalid regex",
+    "request": {
+      "tool": "regex",
+      "op": "",
+      "input": "hello",
+      "secondary": "",
+      "options": {
+        "pattern": "("
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "unique impossible",
+    "request": {
+      "tool": "random",
+      "op": "",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "count": 3,
+        "length": 1,
+        "charset": "ab",
+        "unique": true
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "password too short",
+    "request": {
+      "tool": "password",
+      "op": "",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "length": 1
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "cron unix sunday zero",
+    "request": {
+      "tool": "cron",
+      "op": "",
+      "input": "0 0 * * 0",
+      "secondary": "",
+      "options": {
+        "dialect": "unix5",
+        "start": "2026-11-28T00:00:00Z",
+        "count": 1
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "2026-11-29T00:00:00+00:00"
+  },
+  {
+    "name": "cron unix weekday range",
+    "request": {
+      "tool": "cron",
+      "op": "",
+      "input": "0 9 * * 1-5",
+      "secondary": "",
+      "options": {
+        "dialect": "unix5",
+        "start": "2026-11-28T00:00:00Z",
+        "count": 1
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "2026-11-30T09:00:00+00:00"
+  },
+  {
+    "name": "cron unix dom dow OR",
+    "request": {
+      "tool": "cron",
+      "op": "",
+      "input": "0 0 1 * 0",
+      "secondary": "",
+      "options": {
+        "dialect": "unix5",
+        "start": "2026-11-28T00:00:00Z",
+        "count": 2
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "2026-11-29T00:00:00+00:00"
+  },
+  {
+    "name": "cron month names",
+    "request": {
+      "tool": "cron",
+      "op": "",
+      "input": "0 0 1 JUL *",
+      "secondary": "",
+      "options": {
+        "dialect": "unix5",
+        "start": "2026-01-01T00:00:00Z",
+        "count": 1
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "2026-07-01T00:00:00+00:00"
+  },
+  {
+    "name": "leap second rejected",
+    "request": {
+      "tool": "timestamp",
+      "op": "to-unix",
+      "input": "2016-12-31T23:59:60Z",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "hmac rfc vector",
+    "request": {
+      "tool": "hmac",
+      "op": "",
+      "input": "Hi There",
+      "secondary": "",
+      "options": {
+        "algorithm": "sha256",
+        "key": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+        "keyFormat": "hex"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+  },
+  {
+    "name": "crc castagnoli",
+    "request": {
+      "tool": "crc",
+      "op": "",
+      "input": "123456789",
+      "secondary": "",
+      "options": {
+        "variant": "castagnoli"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "e3069283"
+  },
+  {
+    "name": "color rgb",
+    "request": {
+      "tool": "color",
+      "op": "",
+      "input": "rgb(255, 0, 0)",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "#ff0000"
+  },
+  {
+    "name": "color hsl",
+    "request": {
+      "tool": "color",
+      "op": "",
+      "input": "hsl(120, 100%, 50%)",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "#00ff00"
+  },
+  {
+    "name": "csv quoted delimiter",
+    "request": {
+      "tool": "csv",
+      "op": "",
+      "input": "name,note\nAlice,\"hello, world\"",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "hello, world"
+  },
+  {
+    "name": "toml invalid",
+    "request": {
+      "tool": "toml",
+      "op": "",
+      "input": "x = ",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "toml datetime string mapping",
+    "request": {
+      "tool": "toml",
+      "op": "inspect",
+      "input": "created = 2026-11-29T10:00:00Z",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "{\n  \"created\": \"2026-11-29T10:00:00Z\"\n}"
+  },
+  {
+    "name": "toml nonfinite conversion",
+    "request": {
+      "tool": "data-convert",
+      "op": "",
+      "input": "a = nan",
+      "secondary": "",
+      "options": {
+        "from": "toml",
+        "to": "json"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "http Chinese search",
+    "request": {
+      "tool": "http-status",
+      "op": "",
+      "input": "资源不存在",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "contains": "\"code\": 404"
+  },
+  {
+    "name": "temperature checked overflow",
+    "request": {
+      "tool": "units",
+      "op": "",
+      "input": "79228162514264337593543950335",
+      "secondary": "",
+      "options": {
+        "from": "C",
+        "to": "F"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "barcode length limit",
+    "request": {
+      "tool": "barcode",
+      "op": "",
+      "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "secondary": "",
+      "options": {},
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  },
+  {
+    "name": "json yaml numeric mapping",
+    "request": {
+      "tool": "data-convert",
+      "op": "",
+      "input": "{\"a\":123}",
+      "secondary": "",
+      "options": {
+        "from": "json",
+        "to": "yaml"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true,
+    "text": "a: 123\n"
+  },
+  {
+    "name": "json yaml precision rejection",
+    "request": {
+      "tool": "data-convert",
+      "op": "",
+      "input": "{\"a\":0.1234567890123456789012345}",
+      "secondary": "",
+      "options": {
+        "from": "json",
+        "to": "yaml"
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": false
+  }
+]

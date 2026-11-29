@@ -1,0 +1,14 @@
+[workspace]
+members = ["crates/core", "crates/cli", "crates/wasm", "apps/desktop"]
+default-members = ["crates/core", "crates/cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+lto = "thin"
+strip = "none"
+# macOS 27 dyld requires proc-macro symbol metadata; strip final binaries separately.
