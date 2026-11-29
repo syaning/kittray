@@ -2,6 +2,29 @@
 
 The Astro website and the existing React / WASM tool app are separate Cloudflare Workers Static Assets deployments. Downloads are hosted by public GitHub Releases. No R2 bucket or application server is required.
 
+## Production origins
+
+- Website: <https://kittray-site.khronosyn.workers.dev/>
+- Online tools: <https://kittray-app.khronosyn.workers.dev/>
+- Downloads: <https://github.com/syaning/kittray/releases/latest>
+
+Use these origins for subsequent manual deployments:
+
+```sh
+pnpm deploy:app
+SITE_URL=https://kittray-site.khronosyn.workers.dev \
+PUBLIC_APP_URL=https://kittray-app.khronosyn.workers.dev \
+REQUIRE_FRESH_RELEASES=true pnpm deploy:site
+```
+
+Verify the deployed pages and tools with Chrome installed:
+
+```sh
+SITE_TEST_URL=https://kittray-site.khronosyn.workers.dev \
+APP_TEST_URL=https://kittray-app.khronosyn.workers.dev pnpm test:site
+APP_TEST_URL=https://kittray-app.khronosyn.workers.dev pnpm test:web
+```
+
 ## Local development
 
 Use Node.js 24.22 or later within the Node.js 24 release line and the pinned pnpm version. Install the dependencies at the repository root.

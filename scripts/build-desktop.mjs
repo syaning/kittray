@@ -1,7 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
-import { mkdirSync, rmSync, cpSync, symlinkSync } from "node:fs";
+import { mkdirSync, rmSync, cpSync, symlinkSync, readFileSync } from "node:fs";
 const root = resolve(import.meta.dirname, "..");
+const { version } = JSON.parse(
+  readFileSync(resolve(root, "package.json"), "utf8"),
+);
 function run(cmd, args, cwd = root) {
   const p = spawnSync(cmd, args, { cwd, stdio: "inherit" });
   if (p.status !== 0) process.exit(p.status || 1);
@@ -34,7 +37,7 @@ if (process.platform === "darwin") {
     "UDZO",
     resolve(
       dir,
-      `kittray_0.1.0_${process.arch === "arm64" ? "aarch64" : "x86_64"}.dmg`,
+      `kittray_${version}_${process.arch === "arm64" ? "aarch64" : "x86_64"}.dmg`,
     ),
   ]);
 }

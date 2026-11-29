@@ -2,7 +2,7 @@
 
 Updated: 2026-11-29
 
-Status: v0.1.0 implemented and verified on CLI, web, and Apple Silicon macOS
+Status: v0.1.1 with a public Astro website, deployed web tools, and GitHub Release distribution
 
 Delivery targets: standalone CLI, static web app, and desktop application
 

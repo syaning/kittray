@@ -1,8 +1,12 @@
 # kittray
 
-A local-first developer and office toolbox built with Rust. Version 0.1.0 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
+A local-first developer and office toolbox built with Rust. Version 0.1.1 includes **10 categories, 46 tools, and 96 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
 
 The name combines **kit** and **tray**: everyday tools kept within reach.
+
+- [Website and documentation](https://kittray-site.khronosyn.workers.dev/)
+- [Open the online tools](https://kittray-app.khronosyn.workers.dev/)
+- [Download from GitHub Releases](https://github.com/syaning/kittray/releases/latest)
 
 - **Shared Rust core:** native execution for CLI and desktop; WebAssembly in a Web Worker for browsers.
 - **Local processing:** no account, application backend, input uploads, or telemetry. The web app works offline after its application resources have been cached.
@@ -91,14 +95,14 @@ rustup target add wasm32-unknown-unknown
 pnpm install --frozen-lockfile
 cargo install wasm-bindgen-cli --version 0.2.100 --locked --root .tools
 
+pnpm build:web
 cargo test --workspace --locked
 pnpm build:cli
-pnpm build:web
 pnpm build:desktop
 pnpm release
 ```
 
-`build:desktop` packages the existing `web/dist`; run `build:web` after changing the interface or Rust core. `build:ui` rebuilds only the interface and reuses the generated WASM. `build:desktop` creates the macOS DMG without Finder automation.
+`build:desktop` and workspace tests require the existing `web/dist`; run `build:web` first on a clean checkout and after changing the interface or Rust core. `build:ui` rebuilds only the interface and reuses the generated WASM. `build:desktop` creates the macOS DMG without Finder automation.
 
 The CLI and desktop application do not bundle Node.js, pnpm, or the Rust toolchain. Locally installed toolchains in `.tools/` are ignored by Git and must be installed separately on a fresh checkout.
 
@@ -146,13 +150,13 @@ The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI
 
 | Artifact                                           | Purpose                                            |
 | -------------------------------------------------- | -------------------------------------------------- |
-| `kittray` / `kittray-cli-0.1.0-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
-| `kittray_0.1.0_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
-| `kittray_0.1.0_aarch64.app.zip`                    | macOS application archive                          |
-| `kittray-web-0.1.0.zip`                            | Static web app with a local launcher               |
+| `kittray` / `kittray-cli-0.1.1-macos-arm64.tar.gz` | Standalone CLI; no Node.js or desktop app required |
+| `kittray_0.1.1_aarch64.dmg`                        | macOS Apple Silicon disk image                     |
+| `kittray_0.1.1_aarch64.app.zip`                    | macOS application archive                          |
+| `kittray-web-0.1.1.zip`                            | Static web app with a local launcher               |
 | `SHA256SUMS` / `release-manifest.json`             | File checksums and release metadata                |
 
-Version 0.1.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
+Version 0.1.1 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
 
 ## Behavior and limits
 

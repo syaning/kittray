@@ -1,5 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+const origin = new URL(process.env.APP_TEST_URL || "http://127.0.0.1:4173")
+  .origin;
 const catalog = JSON.parse(
   readFileSync(new URL("../catalog.json", import.meta.url)),
 );
@@ -22,7 +24,7 @@ const external = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("request", (r) => {
   if (
-    !r.url().startsWith("http://127.0.0.1:4173") &&
+    !r.url().startsWith(origin + "/") &&
     !r.url().startsWith("data:") &&
     !r.url().startsWith("blob:")
   )
@@ -30,9 +32,9 @@ page.on("request", (r) => {
 });
 try {
   // Seed an old application cache before the renamed service worker activates.
-  await page.goto("http://127.0.0.1:4173/sw.js");
+  await page.goto(`${origin}/sw.js`);
   await page.evaluate(() => caches.open("toolkits-rename-test").then(() => {}));
-  await page.goto("http://127.0.0.1:4173");
+  await page.goto(origin);
   await expect(page).toHaveTitle("kittray · 开发与办公工具箱");
   await expect(page.locator(".brand")).toContainText("kittray");
   await expect(
@@ -90,7 +92,7 @@ try {
   console.log("Browser WASM:", results.vectors, "semantic vectors passed");
   let uiOperations = 0;
   for (const t of catalog.tools) {
-    await page.goto(`http://127.0.0.1:4173/#/tools/${t.id}`);
+    await page.goto(`${origin}/#/tools/${t.id}`);
     await expect(
       page.getByRole("heading", { name: t.name, exact: true }),
     ).toBeVisible();
@@ -115,7 +117,7 @@ try {
       console.log("UI passed:", t.id + "/" + o.id);
     }
   }
-  await page.goto("http://127.0.0.1:4173/#/tools/json");
+  await page.goto(`${origin}/#/tools/json`);
   await page.getByRole("tab", { name: "格式化", exact: true }).click();
   await page.getByRole("button", { name: "示例", exact: true }).click();
   await page.getByRole("button", { name: "运行工具", exact: true }).click();
@@ -131,14 +133,14 @@ try {
   await expect(
     page.frameLocator("iframe").locator("details").first(),
   ).toBeVisible();
-  await page.goto("http://127.0.0.1:4173/#/tools/qr");
+  await page.goto(`${origin}/#/tools/qr`);
   await page.getByRole("button", { name: "示例", exact: true }).click();
   await page.getByRole("button", { name: "运行工具", exact: true }).click();
   await expect(page.getByAltText("生成结果")).toBeVisible();
   await page.screenshot({ path: "artifacts/screenshots/web-qr.png" });
   await page.getByRole("button", { name: "切换主题", exact: true }).click();
   await page.screenshot({ path: "artifacts/screenshots/web-light.png" });
-  await page.goto("http://127.0.0.1:4173/");
+  await page.goto(`${origin}/`);
   await page.getByLabel("筛选工具").fill("sha256");
   await expect(page.locator(".tool-card")).toHaveCount(1);
   await page.getByLabel("筛选工具").fill("");
@@ -153,6 +155,9 @@ try {
     await navigator.serviceWorker.ready;
     const registrations = await navigator.serviceWorker.getRegistrations();
     if (!registrations.length) throw Error("No offline worker");
+    const home = await caches.match(new URL("./", registrations[0].scope).href);
+    if (!home || home.redirected)
+      throw Error("Offline home must cache a direct directory response");
     const cacheNames = await caches.keys();
     if (cacheNames.some((name) => name.startsWith("toolkits-")))
       throw Error("Legacy application cache was not removed");
@@ -162,7 +167,7 @@ try {
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator(".tool-card")).toHaveCount(46);
-  await page.goto("http://127.0.0.1:4173/#/tools/calculator");
+  await page.goto(`${origin}/#/tools/calculator`);
   await page.getByLabel("输入内容").fill("0.1+0.2");
   await page.getByRole("button", { name: "运行工具", exact: true }).click();
   await expect(page.getByLabel("输出结果")).toHaveValue("0.3");
@@ -175,6 +180,7 @@ try {
     JSON.stringify(
       {
         project: "kittray",
+        origin,
         passed: true,
         vectors: results.vectors,
         uiTools: catalog.tools.length,

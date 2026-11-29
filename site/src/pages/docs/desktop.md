@@ -17,7 +17,7 @@ The [download page](/download/) links only to files attached to a published GitH
 Download the matching `SHA256SUMS` file and compare the checksum of your archive before using it.
 
 ```sh
-shasum -a 256 kittray_0.1.0_aarch64.dmg
+shasum -a 256 kittray_0.1.1_aarch64.dmg
 ```
 
 ## Signing status

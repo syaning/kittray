@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag matching package.json, for example v0.1.0
+        description: Release tag matching package.json, for example v0.1.1
         required: true
-        default: v0.1.0
+        default: v0.1.1
 
 permissions:
   contents: read
@@ -45,6 +45,7 @@ jobs:
           const {version} = JSON.parse(readFileSync('package.json', 'utf8'));
           if (process.env.RELEASE_TAG !== `v${version}`) throw new Error('Tag must match package.json version');
           NODE
+          test -f ".github/releases/$RELEASE_TAG.md"
       - run: cargo install wasm-bindgen-cli --version 0.2.100 --locked --root .tools
       - run: pnpm build:web
       - run: cargo test --workspace --locked
@@ -63,7 +64,7 @@ jobs:
               exit 1
             fi
           else
-            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" --title "kittray $RELEASE_TAG" --notes-file .github/releases/v0.1.0.md
+            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" --title "kittray $RELEASE_TAG" --notes-file ".github/releases/$RELEASE_TAG.md"
           fi
           gh release upload "$RELEASE_TAG" artifacts/release/*.dmg artifacts/release/*.app.zip artifacts/release/*.tar.gz artifacts/release/*-web-*.zip artifacts/release/SHA256SUMS artifacts/release/release-manifest.json --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest

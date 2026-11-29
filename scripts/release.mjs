@@ -14,8 +14,15 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 const root = resolve(import.meta.dirname, "..");
+const { version } = JSON.parse(
+  readFileSync(resolve(root, "package.json"), "utf8"),
+);
 const dest = resolve(root, "artifacts/release");
-mkdirSync(dest, { recursive: true });
+const app = resolve(root, "target/release/bundle/macos/kittray.app");
+const dmg = resolve(
+  root,
+  `target/release/bundle/dmg/kittray_${version}_aarch64.dmg`,
+);
 function run(cmd, args) {
   const p = spawnSync(cmd, args, { cwd: root, stdio: "inherit" });
   if (p.status !== 0) process.exit(p.status || 1);
@@ -25,6 +32,10 @@ if (
   !existsSync(resolve(root, "web/dist/index.html"))
 )
   throw Error("Build CLI and Web before release");
+if (process.platform === "darwin" && (!existsSync(app) || !existsSync(dmg)))
+  throw Error("Build the current desktop version before release");
+rmSync(dest, { recursive: true, force: true });
+mkdirSync(dest, { recursive: true });
 copyFileSync(resolve(root, "target/release/kittray"), resolve(dest, "kittray"));
 chmodSync(resolve(dest, "kittray"), 0o755);
 copyFileSync(resolve(root, "README.md"), resolve(dest, "README.md"));
@@ -52,7 +63,7 @@ for (const file of [
 chmodSync(resolve(cliStage, "kittray"), 0o755);
 run("tar", [
   "-czf",
-  resolve(dest, "kittray-cli-0.1.0-macos-arm64.tar.gz"),
+  resolve(dest, `kittray-cli-${version}-macos-arm64.tar.gz`),
   "-C",
   cliStage,
   ".",
@@ -76,25 +87,20 @@ if (process.platform === "darwin") {
   run("python3", [
     resolve(root, "scripts/package-web.py"),
     webStage,
-    resolve(dest, "kittray-web-0.1.0.zip"),
+    resolve(dest, `kittray-web-${version}.zip`),
   ]);
-  const app = resolve(root, "target/release/bundle/macos/kittray.app");
-  if (!existsSync(app)) throw Error("Build desktop first");
   run("ditto", [
     "-c",
     "-k",
     "--sequesterRsrc",
     "--keepParent",
     app,
-    resolve(dest, "kittray_0.1.0_aarch64.app.zip"),
+    resolve(dest, `kittray_${version}_aarch64.app.zip`),
   ]);
-  copyFileSync(
-    resolve(root, "target/release/bundle/dmg/kittray_0.1.0_aarch64.dmg"),
-    resolve(dest, "kittray_0.1.0_aarch64.dmg"),
-  );
+  copyFileSync(dmg, resolve(dest, `kittray_${version}_aarch64.dmg`));
   run("codesign", ["--verify", "--deep", "--strict", app]);
 } else {
-  run("zip", ["-qr", resolve(dest, "kittray-web-0.1.0.zip"), webStage]);
+  run("zip", ["-qr", resolve(dest, `kittray-web-${version}.zip`), webStage]);
 }
 const files = readdirSync(dest).filter(
   (n) =>
@@ -121,7 +127,7 @@ writeFileSync(
   JSON.stringify(
     {
       name: "kittray",
-      version: "0.1.0",
+      version,
       builtAt: new Date().toISOString(),
       platform: process.platform,
       architecture: process.arch,
