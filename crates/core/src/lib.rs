@@ -3,12 +3,14 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+pub mod archive;
 mod convert;
 mod data;
 mod datetime;
 mod encoding;
 mod generators;
 mod i18n;
+mod images;
 mod media;
 mod network;
 mod office;
@@ -151,7 +153,8 @@ pub fn execute(r: Request) -> Response {
         }
         "text-stats" | "lines" | "case" | "whitespace" | "diff" | "regex" => text::run(&r),
         "uuid" | "password" | "random" | "placeholder" => generators::run(&r),
-        "qr" | "qr-read" | "barcode" | "image-resize" | "image-convert" => media::run(&r),
+        "image-convert" | "image-compress" | "image-icon" => images::run(&r),
+        "qr" | "qr-read" | "barcode" | "image-resize" => media::run(&r),
         "url" | "jwt" | "ip" | "http-status" | "mime" => network::run(&r),
         "radix" | "storage" | "units" | "color" | "calculator" => convert::run(&r),
         "markdown" | "table" | "chinese" | "money" => office::run(&r),
@@ -164,9 +167,12 @@ pub fn execute(r: Request) -> Response {
         ),
         Ok(o) => Response {
             ok: true,
-            output: Some(i18n::output(&r.locale, &r.tool, &r.op, o)),
             error: None,
-            warnings: if r.tool == "jwt" {
+            warnings: if ["image-convert", "image-compress", "image-icon"]
+                .contains(&r.tool.as_str())
+            {
+                images::warnings(&r, &o)
+            } else if r.tool == "jwt" {
                 vec![i18n::message(
                     &r.locale,
                     "Decoded for inspection only; signature not verified",
@@ -179,6 +185,7 @@ pub fn execute(r: Request) -> Response {
             } else {
                 vec![]
             },
+            output: Some(i18n::output(&r.locale, &r.tool, &r.op, o)),
         },
         Err(e) => Response::failure("INVALID_INPUT", i18n::message(&r.locale, &e.to_string())),
     }

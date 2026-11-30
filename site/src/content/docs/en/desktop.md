@@ -28,3 +28,5 @@ The initial app is ad-hoc signed and is **not notarized with an Apple Developer 
 Tauri hosts the shared interface and calls the native Rust core through IPC. Clipboard and save actions use native adapters. The app does not require Node.js, a local HTTP server, or an internet connection for tool computations.
 
 The desktop app is not required to use the independent CLI or web application.
+
+Image conversion, compression, and icon batches use the bundled Rust WASM worker so active encoding can be canceled. The shared interface supports previews and ZIP export; native save dialogs write the selected result. No image data is uploaded.

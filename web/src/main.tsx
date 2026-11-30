@@ -57,6 +57,8 @@ import { locales } from "../../shared/i18n";
 import { useLocale } from "./i18n";
 import { useTheme } from "./preferences";
 import { SettingsDialog } from "./components/SettingsDialog";
+import { ImageWorkbench } from "./components/ImageWorkbench";
+import { isBatchImageTool } from "./runtime";
 import { translateDiagnostic } from "../../shared/i18n/diagnostics";
 import packageInfo from "../../package.json";
 type Field = {
@@ -447,6 +449,7 @@ function App() {
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        if (tool && isBatchImageTool(tool.id)) return;
         if (e.defaultPrevented || document.querySelector("#app-settings[open]"))
           return;
         e.preventDefault();
@@ -546,7 +549,7 @@ function App() {
             >
               <Grid2X2 size={17} />
               {tx("app.allTools")}
-              <span>46</span>
+              <span>{catalog.tools.length}</span>
             </button>
             <button
               className={
@@ -873,482 +876,500 @@ function App() {
                 </button>
               ))}
             </div>
-            {tool.id === "markdown" && (
-              <div className="markdown-toolbar">
-                {[
-                  [tx("app.markdownHeading"), tx("app.markdownHeadingText")],
-                  [tx("app.markdownBold"), tx("app.markdownBoldText")],
-                  [tx("app.markdownItalic"), tx("app.markdownItalicText")],
-                  [tx("app.markdownLink"), tx("app.markdownLinkText")],
-                  [tx("app.markdownCode"), "\n```rust\n// code\n```\n"],
-                  [tx("app.markdownList"), tx("app.markdownListText")],
-                  [tx("app.markdownTable"), tx("app.markdownTableText")],
-                ].map(([label, content]) => (
-                  <button
-                    key={label}
-                    onClick={() => {
-                      const e = document.querySelector<HTMLTextAreaElement>(
-                        '[data-testid="tool-input"]',
-                      );
-                      const start = e?.selectionStart ?? input.length;
-                      const end = e?.selectionEnd ?? start;
-                      invalidate();
-                      setInput(
-                        input.slice(0, start) + content + input.slice(end),
-                      );
-                      setTimeout(() => {
-                        e?.focus();
-                        e?.setSelectionRange(
-                          start + content.length,
-                          start + content.length,
-                        );
-                      }, 0);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {tool.options.length > 0 && (
-              <div className="options-panel">
-                {tool.options
-                  .filter((f) => !f.whenOps || f.whenOps.includes(operation))
-                  .map((f) => (
-                    <label
-                      className={
-                        f.type === "checkbox"
-                          ? "checkbox-field"
-                          : "option-field"
-                      }
-                      key={f.id}
-                    >
-                      {f.type === "checkbox" ? (
-                        <>
-                          <input
-                            type="checkbox"
-                            checked={Boolean(options[f.id])}
-                            onChange={(e) => {
-                              invalidate();
-                              setOptions((o) => ({
-                                ...o,
-                                [f.id]: e.target.checked,
-                              }));
-                            }}
-                          />
-                          <span>{f.label}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>{f.label}</span>
-                          {f.type === "select" ? (
-                            <select
-                              aria-label={f.label}
-                              value={String(options[f.id] ?? "")}
-                              onChange={(e) => {
-                                invalidate();
-                                setOptions((o) => ({
-                                  ...o,
-                                  [f.id]: e.target.value,
-                                }));
-                              }}
-                            >
-                              {f.choices?.map((c) => (
-                                <option key={c.value} value={c.value}>
-                                  {c.label}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <input
-                              aria-label={f.label}
-                              type={f.type}
-                              value={String(options[f.id] ?? "")}
-                              onChange={(e) => {
-                                invalidate();
-                                setOptions((o) => ({
-                                  ...o,
-                                  [f.id]:
-                                    f.type === "number"
-                                      ? e.target.value
-                                      : e.target.value,
-                                }));
-                              }}
-                            />
-                          )}
-                        </>
-                      )}
-                    </label>
-                  ))}
-              </div>
-            )}
-            <div
-              className={`editor-grid ${tool.inputKind === "none" ? "generator-layout" : ""}`}
-            >
-              <section className="input-panel">
-                <div className="panel-header">
-                  <h2>
-                    {tool.inputKind === "none"
-                      ? tx("app.generationSettings")
-                      : tool.inputKind === "image"
-                        ? tx("app.inputImage")
-                        : tx("app.input")}
-                  </h2>
-                  <div>
-                    <button onClick={() => void sample()}>
-                      <Sparkles size={14} />
-                      {tx("app.example")}
-                    </button>
-                    {tool.id === "timestamp" && (
+            {isBatchImageTool(tool.id) ? (
+              <ImageWorkbench key={tool.id} locale={locale} tool={tool} />
+            ) : (
+              <>
+                {tool.id === "markdown" && (
+                  <div className="markdown-toolbar">
+                    {[
+                      [
+                        tx("app.markdownHeading"),
+                        tx("app.markdownHeadingText"),
+                      ],
+                      [tx("app.markdownBold"), tx("app.markdownBoldText")],
+                      [tx("app.markdownItalic"), tx("app.markdownItalicText")],
+                      [tx("app.markdownLink"), tx("app.markdownLinkText")],
+                      [tx("app.markdownCode"), "\n```rust\n// code\n```\n"],
+                      [tx("app.markdownList"), tx("app.markdownListText")],
+                      [tx("app.markdownTable"), tx("app.markdownTableText")],
+                    ].map(([label, content]) => (
                       <button
+                        key={label}
                         onClick={() => {
+                          const e = document.querySelector<HTMLTextAreaElement>(
+                            '[data-testid="tool-input"]',
+                          );
+                          const start = e?.selectionStart ?? input.length;
+                          const end = e?.selectionEnd ?? start;
                           invalidate();
                           setInput(
-                            operation === "from-unix"
-                              ? (
-                                  (BigInt(Date.now()) *
-                                    ({
-                                      s: 1n,
-                                      ms: 1000n,
-                                      us: 1000000n,
-                                      ns: 1000000000n,
-                                    }[String(options.unit)] || 1n)) /
-                                  1000n
-                                ).toString()
-                              : new Date().toISOString(),
+                            input.slice(0, start) + content + input.slice(end),
                           );
+                          setTimeout(() => {
+                            e?.focus();
+                            e?.setSelectionRange(
+                              start + content.length,
+                              start + content.length,
+                            );
+                          }, 0);
                         }}
                       >
-                        <Clock size={14} />
-                        {tx("app.now")}
+                        {label}
                       </button>
-                    )}
-                    <button
-                      onClick={() => {
-                        invalidate();
-                        setInput("");
-                        setSecondary("");
-                        setFile(undefined);
+                    ))}
+                  </div>
+                )}
+                {tool.options.length > 0 && (
+                  <div className="options-panel">
+                    {tool.options
+                      .filter(
+                        (f) => !f.whenOps || f.whenOps.includes(operation),
+                      )
+                      .map((f) => (
+                        <label
+                          className={
+                            f.type === "checkbox"
+                              ? "checkbox-field"
+                              : "option-field"
+                          }
+                          key={f.id}
+                        >
+                          {f.type === "checkbox" ? (
+                            <>
+                              <input
+                                type="checkbox"
+                                checked={Boolean(options[f.id])}
+                                onChange={(e) => {
+                                  invalidate();
+                                  setOptions((o) => ({
+                                    ...o,
+                                    [f.id]: e.target.checked,
+                                  }));
+                                }}
+                              />
+                              <span>{f.label}</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>{f.label}</span>
+                              {f.type === "select" ? (
+                                <select
+                                  aria-label={f.label}
+                                  value={String(options[f.id] ?? "")}
+                                  onChange={(e) => {
+                                    invalidate();
+                                    setOptions((o) => ({
+                                      ...o,
+                                      [f.id]: e.target.value,
+                                    }));
+                                  }}
+                                >
+                                  {f.choices?.map((c) => (
+                                    <option key={c.value} value={c.value}>
+                                      {c.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  aria-label={f.label}
+                                  type={f.type}
+                                  value={String(options[f.id] ?? "")}
+                                  onChange={(e) => {
+                                    invalidate();
+                                    setOptions((o) => ({
+                                      ...o,
+                                      [f.id]:
+                                        f.type === "number"
+                                          ? e.target.value
+                                          : e.target.value,
+                                    }));
+                                  }}
+                                />
+                              )}
+                            </>
+                          )}
+                        </label>
+                      ))}
+                  </div>
+                )}
+                <div
+                  className={`editor-grid ${tool.inputKind === "none" ? "generator-layout" : ""}`}
+                >
+                  <section className="input-panel">
+                    <div className="panel-header">
+                      <h2>
+                        {tool.inputKind === "none"
+                          ? tx("app.generationSettings")
+                          : tool.inputKind === "image"
+                            ? tx("app.inputImage")
+                            : tx("app.input")}
+                      </h2>
+                      <div>
+                        <button onClick={() => void sample()}>
+                          <Sparkles size={14} />
+                          {tx("app.example")}
+                        </button>
+                        {tool.id === "timestamp" && (
+                          <button
+                            onClick={() => {
+                              invalidate();
+                              setInput(
+                                operation === "from-unix"
+                                  ? (
+                                      (BigInt(Date.now()) *
+                                        ({
+                                          s: 1n,
+                                          ms: 1000n,
+                                          us: 1000000n,
+                                          ns: 1000000000n,
+                                        }[String(options.unit)] || 1n)) /
+                                      1000n
+                                    ).toString()
+                                  : new Date().toISOString(),
+                              );
+                            }}
+                          >
+                            <Clock size={14} />
+                            {tx("app.now")}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            invalidate();
+                            setInput("");
+                            setSecondary("");
+                            setFile(undefined);
+                          }}
+                        >
+                          <Trash2 size={14} />
+                          {tx("app.clear")}
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      className="input-area"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const f = e.dataTransfer.files[0];
+                        if (f) void loadFile(f);
                       }}
                     >
-                      <Trash2 size={14} />
-                      {tx("app.clear")}
-                    </button>
-                  </div>
-                </div>
-                <div
-                  className="input-area"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const f = e.dataTransfer.files[0];
-                    if (f) void loadFile(f);
-                  }}
-                >
-                  {tool.inputKind === "none" ? (
-                    <div className="generator-blank">
-                      <Sparkles size={42} />
-                      <h3>{tx("app.createTitle")}</h3>
-                      <p>
-                        {tx("app.createIntro")}
-                        <br />
-                        {tx("app.createPrivacy")}
-                      </p>
+                      {tool.inputKind === "none" ? (
+                        <div className="generator-blank">
+                          <Sparkles size={42} />
+                          <h3>{tx("app.createTitle")}</h3>
+                          <p>
+                            {tx("app.createIntro")}
+                            <br />
+                            {tx("app.createPrivacy")}
+                          </p>
+                        </div>
+                      ) : tool.inputKind === "image" ? (
+                        <button
+                          className="drop-zone"
+                          onClick={() => upload.current?.click()}
+                        >
+                          <Upload size={32} />
+                          <strong>
+                            {file ? file.name : tx("app.chooseImage")}
+                          </strong>
+                          <span>
+                            {file
+                              ? `${(file.size / 1024).toFixed(1)} KiB`
+                              : tx("app.imageLimits")}
+                          </span>
+                          {file && (
+                            <img
+                              alt={tx("app.imagePreview")}
+                              src={filePreview || undefined}
+                            />
+                          )}
+                        </button>
+                      ) : (
+                        <textarea
+                          data-testid="tool-input"
+                          aria-label={tx("app.inputContent")}
+                          spellCheck={false}
+                          value={input}
+                          placeholder={
+                            tool.sample || tx("app.inputPlaceholder")
+                          }
+                          onChange={(e) => {
+                            invalidate();
+                            setInput(e.target.value);
+                            setFile(undefined);
+                          }}
+                        />
+                      )}
                     </div>
-                  ) : tool.inputKind === "image" ? (
-                    <button
-                      className="drop-zone"
-                      onClick={() => upload.current?.click()}
-                    >
-                      <Upload size={32} />
-                      <strong>
-                        {file ? file.name : tx("app.chooseImage")}
-                      </strong>
+                    {tool.secondary !== null && (
+                      <div className="secondary-input">
+                        <label>
+                          {tool.id === "diff"
+                            ? tx("app.inputB")
+                            : tool.id === "datecalc"
+                              ? tx("app.endDate")
+                              : tool.id === "url"
+                                ? tx("app.queryParameters")
+                                : tool.id === "qr"
+                                  ? tx("app.wifiPassword")
+                                  : tx("app.secondary")}
+                        </label>
+                        <textarea
+                          aria-label={tx("app.secondary")}
+                          spellCheck={false}
+                          value={secondary}
+                          placeholder={
+                            tool.id === "qr"
+                              ? tx("app.wifiPassword")
+                              : tool.secondary || ""
+                          }
+                          onChange={(e) => {
+                            invalidate();
+                            setSecondary(e.target.value);
+                          }}
+                        />
+                      </div>
+                    )}
+                    <div className="input-footer">
+                      <button
+                        className="subtle-button"
+                        onClick={() => upload.current?.click()}
+                      >
+                        <Upload size={14} />
+                        {file ? file.name : tx("app.importFile")}
+                      </button>
                       <span>
                         {file
                           ? `${(file.size / 1024).toFixed(1)} KiB`
-                          : tx("app.imageLimits")}
+                          : `${new TextEncoder().encode(input).length.toLocaleString()} bytes`}
                       </span>
-                      {file && (
-                        <img
-                          alt={tx("app.imagePreview")}
-                          src={filePreview || undefined}
-                        />
-                      )}
-                    </button>
-                  ) : (
-                    <textarea
-                      data-testid="tool-input"
-                      aria-label={tx("app.inputContent")}
-                      spellCheck={false}
-                      value={input}
-                      placeholder={tool.sample || tx("app.inputPlaceholder")}
-                      onChange={(e) => {
-                        invalidate();
-                        setInput(e.target.value);
-                        setFile(undefined);
-                      }}
-                    />
-                  )}
-                </div>
-                {tool.secondary !== null && (
-                  <div className="secondary-input">
-                    <label>
-                      {tool.id === "diff"
-                        ? tx("app.inputB")
-                        : tool.id === "datecalc"
-                          ? tx("app.endDate")
-                          : tool.id === "url"
-                            ? tx("app.queryParameters")
-                            : tool.id === "qr"
-                              ? tx("app.wifiPassword")
-                              : tx("app.secondary")}
-                    </label>
-                    <textarea
-                      aria-label={tx("app.secondary")}
-                      spellCheck={false}
-                      value={secondary}
-                      placeholder={
-                        tool.id === "qr"
-                          ? tx("app.wifiPassword")
-                          : tool.secondary || ""
-                      }
-                      onChange={(e) => {
-                        invalidate();
-                        setSecondary(e.target.value);
-                      }}
-                    />
-                  </div>
-                )}
-                <div className="input-footer">
-                  <button
-                    className="subtle-button"
-                    onClick={() => upload.current?.click()}
-                  >
-                    <Upload size={14} />
-                    {file ? file.name : tx("app.importFile")}
-                  </button>
-                  <span>
-                    {file
-                      ? `${(file.size / 1024).toFixed(1)} KiB`
-                      : `${new TextEncoder().encode(input).length.toLocaleString()} bytes`}
-                  </span>
-                </div>
-                <input
-                  ref={upload}
-                  hidden
-                  type="file"
-                  accept={tool.inputKind === "image" ? "image/*" : undefined}
-                  onChange={(e) => {
-                    if (e.target.files?.[0]) void loadFile(e.target.files[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </section>
-              <section className="output-panel">
-                <div className="panel-header">
-                  <h2>
-                    {tx("app.result")}{" "}
-                    {result?.ok && (
-                      <CheckCircle2 className="success-text" size={14} />
-                    )}
-                  </h2>
-                  <div>
-                    {out?.html && (
-                      <button
-                        onClick={() =>
-                          setView(view === "preview" ? "text" : "preview")
-                        }
-                      >
-                        {view === "preview" ? (
-                          <Code2 size={14} />
-                        ) : (
-                          <Eye size={14} />
-                        )}
-                        <span>
-                          {view === "preview"
-                            ? tx("app.source")
-                            : tx("app.preview")}
-                        </span>
-                      </button>
-                    )}
-                    <button
-                      disabled={
-                        !out ||
-                        Boolean(
-                          out.binary && out.mediaType?.startsWith("image/"),
-                        )
-                      }
-                      onClick={() => void copy()}
-                    >
-                      {copied ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copied ? tx("app.copied") : tx("app.copy")}</span>
-                    </button>
-                    <button disabled={!out} onClick={download}>
-                      <Download size={14} />
-                      {tx("app.export")}
-                    </button>
-                  </div>
-                </div>
-                <div className="output-area" aria-live="polite">
-                  {busy ? (
-                    <div className="empty-result">
-                      <LoaderCircle className="spin" size={30} />
-                      <h3>{tx("app.processing")}</h3>
-                      <p>
-                        {file && tool.id === "hash"
-                          ? tx("app.hashProgress", { progress })
-                          : tx("app.initializing")}
-                      </p>
                     </div>
-                  ) : result && !result.ok ? (
-                    <div className="error-box" role="alert">
-                      <AlertCircle size={22} />
+                    <input
+                      ref={upload}
+                      hidden
+                      type="file"
+                      accept={
+                        tool.inputKind === "image" ? "image/*" : undefined
+                      }
+                      onChange={(e) => {
+                        if (e.target.files?.[0])
+                          void loadFile(e.target.files[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </section>
+                  <section className="output-panel">
+                    <div className="panel-header">
+                      <h2>
+                        {tx("app.result")}{" "}
+                        {result?.ok && (
+                          <CheckCircle2 className="success-text" size={14} />
+                        )}
+                      </h2>
                       <div>
-                        <strong>{tx("app.processingFailed")}</strong>
-                        <p>
-                          {translateDiagnostic(
-                            locale,
-                            result.error?.message || "",
-                          )}
-                        </p>
-                        <code>{result.error?.code}</code>
+                        {out?.html && (
+                          <button
+                            onClick={() =>
+                              setView(view === "preview" ? "text" : "preview")
+                            }
+                          >
+                            {view === "preview" ? (
+                              <Code2 size={14} />
+                            ) : (
+                              <Eye size={14} />
+                            )}
+                            <span>
+                              {view === "preview"
+                                ? tx("app.source")
+                                : tx("app.preview")}
+                            </span>
+                          </button>
+                        )}
+                        <button
+                          disabled={
+                            !out ||
+                            Boolean(
+                              out.binary && out.mediaType?.startsWith("image/"),
+                            )
+                          }
+                          onClick={() => void copy()}
+                        >
+                          {copied ? <Check size={14} /> : <Copy size={14} />}
+                          <span>
+                            {copied ? tx("app.copied") : tx("app.copy")}
+                          </span>
+                        </button>
+                        <button disabled={!out} onClick={download}>
+                          <Download size={14} />
+                          {tx("app.export")}
+                        </button>
                       </div>
                     </div>
-                  ) : out ? (
-                    <>
-                      {result?.warnings.map((w) => (
-                        <div className="warning-box" key={w}>
-                          <Info size={15} />
-                          {translateDiagnostic(locale, w)}
+                    <div className="output-area" aria-live="polite">
+                      {busy ? (
+                        <div className="empty-result">
+                          <LoaderCircle className="spin" size={30} />
+                          <h3>{tx("app.processing")}</h3>
+                          <p>
+                            {file && tool.id === "hash"
+                              ? tx("app.hashProgress", { progress })
+                              : tx("app.initializing")}
+                          </p>
                         </div>
-                      ))}
-                      {out.binary &&
-                      out.mediaType?.startsWith("image/") &&
-                      view === "preview" ? (
-                        <div className="image-result">
-                          <img
-                            alt={tx("app.generatedResult")}
-                            src={`data:${out.mediaType};base64,${out.binary}`}
-                          />
-                          <p>{out.text}</p>
-                          {Boolean(out.data) && (
-                            <pre>{JSON.stringify(out.data, null, 2)}</pre>
+                      ) : result && !result.ok ? (
+                        <div className="error-box" role="alert">
+                          <AlertCircle size={22} />
+                          <div>
+                            <strong>{tx("app.processingFailed")}</strong>
+                            <p>
+                              {translateDiagnostic(
+                                locale,
+                                result.error?.message || "",
+                              )}
+                            </p>
+                            <code>{result.error?.code}</code>
+                          </div>
+                        </div>
+                      ) : out ? (
+                        <>
+                          {result?.warnings.map((w) => (
+                            <div className="warning-box" key={w}>
+                              <Info size={15} />
+                              {translateDiagnostic(locale, w)}
+                            </div>
+                          ))}
+                          {out.binary &&
+                          out.mediaType?.startsWith("image/") &&
+                          view === "preview" ? (
+                            <div className="image-result">
+                              <img
+                                alt={tx("app.generatedResult")}
+                                src={`data:${out.mediaType};base64,${out.binary}`}
+                              />
+                              <p>{out.text}</p>
+                              {Boolean(out.data) && (
+                                <pre>{JSON.stringify(out.data, null, 2)}</pre>
+                              )}
+                            </div>
+                          ) : out.html && view === "preview" ? (
+                            <iframe
+                              title={tx("app.resultPreview")}
+                              sandbox=""
+                              srcDoc={`<!doctype html><html lang="${locales[locale].htmlLang}"><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font:15px/1.75 system-ui;margin:24px;color:${theme === "dark" ? "#cbd5df" : "#243340"};overflow-wrap:anywhere}pre,code{font-family:ui-monospace,monospace;white-space:pre-wrap}pre{padding:16px;border-radius:8px;background:${theme === "dark" ? "#171e27" : "#f1f4f7"}}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #68778755;padding:8px;text-align:left}.tree{margin-left:20px;border-left:1px solid #68778755;padding-left:12px}summary{cursor:pointer}.ins{background:#1c825327}.del{background:#b3484727}mark{background:#c3ad4855;color:inherit}.ln{display:inline-block;width:32px;color:#8995a2}a{color:#66bca7}</style>${out.html}`}
+                            />
+                          ) : (
+                            <textarea
+                              aria-label={tx("app.outputContent")}
+                              readOnly
+                              spellCheck={false}
+                              value={out.text}
+                            />
                           )}
-                        </div>
-                      ) : out.html && view === "preview" ? (
-                        <iframe
-                          title={tx("app.resultPreview")}
-                          sandbox=""
-                          srcDoc={`<!doctype html><html lang="${locales[locale].htmlLang}"><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font:15px/1.75 system-ui;margin:24px;color:${theme === "dark" ? "#cbd5df" : "#243340"};overflow-wrap:anywhere}pre,code{font-family:ui-monospace,monospace;white-space:pre-wrap}pre{padding:16px;border-radius:8px;background:${theme === "dark" ? "#171e27" : "#f1f4f7"}}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #68778755;padding:8px;text-align:left}.tree{margin-left:20px;border-left:1px solid #68778755;padding-left:12px}summary{cursor:pointer}.ins{background:#1c825327}.del{background:#b3484727}mark{background:#c3ad4855;color:inherit}.ln{display:inline-block;width:32px;color:#8995a2}a{color:#66bca7}</style>${out.html}`}
-                        />
+                        </>
                       ) : (
-                        <textarea
-                          aria-label={tx("app.outputContent")}
-                          readOnly
-                          spellCheck={false}
-                          value={out.text}
-                        />
+                        <div className="empty-result">
+                          <span className="result-symbol">
+                            <Braces size={30} />
+                          </span>
+                          <h3>{tx("app.emptyResult")}</h3>
+                          <p>
+                            {tx("app.resultIntro")}
+                            <br />
+                            {tx("app.resultExample")}
+                          </p>
+                        </div>
                       )}
-                    </>
-                  ) : (
-                    <div className="empty-result">
-                      <span className="result-symbol">
-                        <Braces size={30} />
-                      </span>
-                      <h3>{tx("app.emptyResult")}</h3>
-                      <p>
-                        {tx("app.resultIntro")}
-                        <br />
-                        {tx("app.resultExample")}
-                      </p>
                     </div>
-                  )}
+                    <div className="output-footer">
+                      <span>
+                        {result?.ok
+                          ? `${duration.toFixed(0)} ms · ${new TextEncoder().encode(out?.text || "").length.toLocaleString()} bytes`
+                          : tx("app.waiting")}
+                      </span>
+                      <span>
+                        <ShieldCheck size={12} />
+                        {tx("app.onDevice")}
+                      </span>
+                    </div>
+                  </section>
                 </div>
-                <div className="output-footer">
-                  <span>
-                    {result?.ok
-                      ? `${duration.toFixed(0)} ms · ${new TextEncoder().encode(out?.text || "").length.toLocaleString()} bytes`
-                      : tx("app.waiting")}
-                  </span>
-                  <span>
-                    <ShieldCheck size={12} />
-                    {tx("app.onDevice")}
-                  </span>
+                <div className="workspace-actions">
+                  <div className="execution-note">
+                    <Terminal size={16} />
+                    <span>
+                      CLI:
+                      <code>
+                        kittray {tool.id} {operation}
+                      </code>
+                    </span>
+                  </div>
+                  <div>
+                    {out && !out.binary && tool.inputKind !== "none" && (
+                      <button
+                        className="secondary-button"
+                        onClick={() => {
+                          invalidate();
+                          setInput(out.text);
+                          setFile(undefined);
+                        }}
+                      >
+                        <RotateCcw size={14} />
+                        {tx("app.useOutput")}
+                      </button>
+                    )}
+                    {busy ? (
+                      <button
+                        className="run-button cancel"
+                        onClick={() => {
+                          version.current++;
+                          cancel();
+                          setBusy(false);
+                        }}
+                      >
+                        <X size={16} />
+                        {tx("app.cancel")}
+                      </button>
+                    ) : (
+                      <button
+                        className="run-button"
+                        aria-label={
+                          tool.inputKind === "none"
+                            ? tx("app.generate")
+                            : tx("app.run")
+                        }
+                        onClick={() => void run()}
+                      >
+                        <Play size={15} fill="currentColor" />
+                        {tool.inputKind === "none"
+                          ? tx("app.generate")
+                          : tx("app.run")}
+                        <kbd>⌘ ↵</kbd>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </section>
-            </div>
-            <div className="workspace-actions">
-              <div className="execution-note">
-                <Terminal size={16} />
-                <span>
-                  CLI:
-                  <code>
-                    kittray {tool.id} {operation}
-                  </code>
-                </span>
-              </div>
-              <div>
-                {out && !out.binary && tool.inputKind !== "none" && (
-                  <button
-                    className="secondary-button"
-                    onClick={() => {
-                      invalidate();
-                      setInput(out.text);
-                      setFile(undefined);
-                    }}
-                  >
-                    <RotateCcw size={14} />
-                    {tx("app.useOutput")}
-                  </button>
-                )}
-                {busy ? (
-                  <button
-                    className="run-button cancel"
-                    onClick={() => {
-                      version.current++;
-                      cancel();
-                      setBusy(false);
-                    }}
-                  >
-                    <X size={16} />
-                    {tx("app.cancel")}
-                  </button>
-                ) : (
-                  <button
-                    className="run-button"
-                    aria-label={
-                      tool.inputKind === "none"
-                        ? tx("app.generate")
-                        : tx("app.run")
-                    }
-                    onClick={() => void run()}
-                  >
-                    <Play size={15} fill="currentColor" />
-                    {tool.inputKind === "none"
-                      ? tx("app.generate")
-                      : tx("app.run")}
-                    <kbd>⌘ ↵</kbd>
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="tool-hint">
-              <Info size={15} />
-              {tool.id === "jwt"
-                ? tx("app.hintJwt")
-                : tool.id === "calculator"
-                  ? tx("app.hintCalculator")
-                  : tool.id === "cron"
-                    ? tx("app.hintCron")
-                    : tool.id === "image-convert"
-                      ? tx("app.hintImage")
-                      : tool.id === "regex"
-                        ? tx("app.hintRegex")
-                        : tool.id === "units"
-                          ? tx("app.hintUnits")
-                          : tx("app.hintDefault")}
-            </div>
+                <div className="tool-hint">
+                  <Info size={15} />
+                  {tool.id === "jwt"
+                    ? tx("app.hintJwt")
+                    : tool.id === "calculator"
+                      ? tx("app.hintCalculator")
+                      : tool.id === "cron"
+                        ? tx("app.hintCron")
+                        : tool.id === "image-convert"
+                          ? tx("app.hintImage")
+                          : tool.id === "regex"
+                            ? tx("app.hintRegex")
+                            : tool.id === "units"
+                              ? tx("app.hintUnits")
+                              : tx("app.hintDefault")}
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>

@@ -71,6 +71,7 @@ jobs:
             web/dist
             artifacts/site-test-report.json
             artifacts/web-test-report.json
+            artifacts/images-test-report.json
           retention-days: 7
       - name: Deploy the online tools
         if: github.event_name != 'pull_request' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'

@@ -3,7 +3,7 @@ title: Getting started
 description: A quick introduction to your everyday workbench.
 ---
 
-kittray is a local-first toolbox for development and everyday office tasks. It includes 46 tools across 10 categories, from JSON and timestamps to QR codes, text cleanup, and decimal calculations.
+kittray is a local-first toolbox for development and everyday office tasks. It includes 48 tools across 10 categories, from JSON and timestamps to QR codes, text cleanup, and decimal calculations.
 
 ## Choose your workbench
 

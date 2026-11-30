@@ -1,17 +1,10 @@
 use crate::*;
-use image::{DynamicImage, ImageFormat, ImageReader, Rgba, RgbaImage};
+use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
 use qrcode::{render::svg, EcLevel, QrCode};
 use std::io::Cursor;
 
 fn image_input(r: &Request) -> Result<DynamicImage> {
-    let bytes = r.bytes()?;
-    let mut reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
-    let mut limits = image::Limits::default();
-    limits.max_image_width = Some(8192);
-    limits.max_image_height = Some(8192);
-    limits.max_alloc = Some(128 * 1024 * 1024);
-    reader.limits(limits);
-    Ok(reader.decode()?)
+    Ok(crate::images::decode(r)?.image)
 }
 fn export(image: &DynamicImage, r: &Request) -> Result<Output> {
     let fmt = r.s("format", "png");
@@ -243,7 +236,6 @@ pub fn run(r: &Request) -> Result<Output> {
             };
             export(&img, r)
         }
-        "image-convert" => export(&image_input(r)?, r),
         _ => Err(unsupported(r)),
     }
 }

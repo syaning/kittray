@@ -48,3 +48,7 @@ python3 start.py
 ```
 
 You can also use any HTTP(S) static server that serves WASM with the correct MIME type. Opening `index.html` with `file://` cannot initialize the app correctly. Remote service workers require HTTPS; localhost is supported for development.
+
+## Image batches
+
+Image conversion, compression, and icon generation accept multiple files or drag-and-drop. Files run sequentially; select an item to compare the original and result. Export one result or download a ZIP with `report.json`. Canceling keeps completed items. Animated inputs require explicit first-frame extraction. Image files are not saved as session drafts.

@@ -52,7 +52,10 @@ tool('image','qr','二维码生成','本地生成二维码，支持 Wi-Fi 模板
 tool('image','qr-read','二维码识别','读取图片中的二维码，支持多个结果。',[('decode','识别')],kind='image')
 tool('image','barcode','条码生成','Code128 B、EAN13 与 Code39。',[('generate','生成')],'KITTRAY2026',[sel('type','条码类型',[('code128','Code128 B'),('ean13','EAN13（12/13 位）'),('code39','Code39')]),num('height','高度',100),num('scale','模块倍率',2),sel('format','导出格式',['svg','png'])])
 tool('image','image-resize','图像尺寸与裁剪','读取图片尺寸，缩放、裁剪或旋转。',[('resize','调整尺寸'),('crop','裁剪'),('rotate','旋转'),('info','图片信息')],options=[num('width','宽度',320,['resize','crop']),num('height','高度',240,['resize','crop']),num('x','左侧坐标',0,['crop']),num('y','顶部坐标',0,['crop']),flag('keepAspect','保持比例',True,['resize']),sel('angle','旋转角度',['90','180','270'],ops=['rotate']),fmt()],kind='image')
-tool('image','image-convert','图像格式与压缩','本地转换 PNG、JPEG、WebP、BMP。',[('convert','转换与压缩')],options=[fmt(),num('quality','JPEG 质量',85),sel('background','JPEG 透明区域底色',[('white','白色'),('black','黑色')])],kind='image')
+image_options=[fmt(),num('quality','JPEG 质量',85),sel('compression','PNG 压缩',['default','fast','best']),field('background','透明区域底色','#ffffff'),sel('animation','动画处理',[('reject','检测到动画时报错'),('first','明确提取首帧')]),sel('metadata','EXIF 元数据',[('strip','移除（默认）'),('preserve','保留（含定位信息）')]),num('width','最大宽度（0 为原始）',0),num('height','最大高度（0 为原始）',0),flag('keepAspect','保持比例',True)]
+tool('image','image-convert','图片格式转换','批量转换 PNG、JPEG、WebP、BMP，处理透明度、方向与色彩。',[('convert','格式转换')],options=image_options,kind='image',keywords='image photo batch png jpg jpeg webp bmp gif ico 图片 批量')
+tool('image','image-compress','图片压缩','按格式调整压缩设置，预览体积变化并批量导出。',[('compress','压缩')],options=image_options,kind='image',keywords='image compression optimize batch 图片压缩')
+tool('image','image-icon','图标生成','生成多尺寸 ICO，保留比例、透明留白或居中裁剪。',[('generate','生成 ICO')],options=[field('sizes','图标尺寸（逗号分隔）','16,32,48,64,128,256'),sel('fit','适配方式',[('contain','等比留白'),('cover','居中裁剪')]),flag('transparent','透明背景',True),field('background','背景色','#ffffff'),sel('animation','动画处理',[('reject','检测到动画时报错'),('first','明确提取首帧')])],kind='image',keywords='ico favicon icon 图标')
 tool('web','url','URL 解析与构建','查看结构，编辑并保留重复查询参数。',[('parse','结构解析'),('query','Query 编辑'),('build','构建 URL')],'https://example.com:8443/docs?q=hello&tag=rust&tag=wasm#start',[field('scheme','协议（空为保留）','',ops=['build']),field('host','主机（空为保留）','',ops=['build']),field('port','端口（空为保留）','',ops=['build']),field('path','路径（空为保留）','',ops=['build']),field('fragment','Fragment（空为保留）','',ops=['build'])],secondary='[["q","hello"],["tag","rust"],["tag","wasm"]]')
 tool('web','jwt','JWT 查看','仅解码查看内容，不验证签名。',[('inspect','查看')],'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiVG9vbGtpdHMiLCJpYXQiOjE3MDAwMDAwMDB9.demo')
 tool('web','ip','IP 与 CIDR','查看网段范围、地址数量与数值表示。',[('inspect','解析')],'192.168.1.10/24',keywords='ipv4 ipv6 subnet cidr 掩码')
@@ -68,6 +71,6 @@ tool('office','markdown','Markdown 工具','编辑与安全预览，支持表格
 tool('office','table','表格排版','粘贴表格数据，输出 Markdown 表格。',[('format','排版')],'名称\t语言\t平台\nkittray\tRust\tCLI / Web / Desktop',[sel('delimiter','输入分隔符',[('tab','Tab'),',',';']),flag('headers','首行为表头',True),sel('align','对齐方式',[('left','左对齐'),('center','居中'),('right','右对齐')])])
 tool('office','chinese','中文排版','预览全半角、间距与标点的修改。',[('spacing','中英文间距'),('halfwidth','全角转半角'),('fullwidth','半角转全角'),('punctuation','中文标点')],'使用Rust构建kittray,让工作更简单!')
 tool('office','money','数字金额大写','精确转换人民币大写金额，明确舍入规则。',[('convert','转换')],'1234567.89',[sel('rounding','超过两位小数时',[('exact','报错，不舍入'),('half-up','四舍五入')])])
-assert len(tools)==46
+assert len(tools)==48
 ROOT.joinpath('catalog.json').write_text(json.dumps({'categories':[dict(id=a,name=b,icon=c,description=d) for a,b,c,d in categories],'tools':tools},ensure_ascii=False,indent=2)+'\n')
-print('Catalog: 10 categories, 46 tools,',sum(len(t['operations']) for t in tools),'operations')
+print('Catalog:',len(categories),'categories,',len(tools),'tools,',sum(len(t['operations']) for t in tools),'operations')

@@ -12,7 +12,15 @@ fn shared_vectors() {
     let mut count = 0;
     for case in vectors {
         let mut r: Request = serde_json::from_value(case["request"].clone()).unwrap();
-        if ["qr-read", "image-resize", "image-convert"].contains(&r.tool.as_str()) {
+        if [
+            "qr-read",
+            "image-resize",
+            "image-convert",
+            "image-compress",
+            "image-icon",
+        ]
+        .contains(&r.tool.as_str())
+        {
             r.bytes = Some(image.clone())
         };
         let result = execute(r);
@@ -46,7 +54,7 @@ fn shared_vectors() {
         }
         count += 1;
     }
-    println!("Validated {count} vectors including all 46 tools / 96 operations");
+    println!("Validated {count} vectors including the complete tool catalog");
 }
 #[test]
 fn streamed_digest_matches_full() {

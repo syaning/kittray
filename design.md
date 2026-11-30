@@ -1,8 +1,8 @@
 # kittray: Product Design and Technical Architecture
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
-Status: v0.2.0 with a public Astro website, deployed web tools, and GitHub Release distribution
+Status: v0.4.0 with a public Astro website, deployed web tools, and GitHub Release distribution
 
 Delivery targets: standalone CLI, static web app, and desktop application
 
@@ -10,7 +10,7 @@ Delivery targets: standalone CLI, static web app, and desktop application
 
 kittray collects everyday development and office utilities in a single local-first toolbox. Its name combines **kit** and **tray**: useful tools organized within reach.
 
-The first release implements **10 categories, 46 tool pages, and 96 operations**. All three entry points use the same Rust rules. A tool works without an account or an application backend, and input is processed on the user's device.
+The first release implements **10 categories, 48 tool pages, and 98 operations**. All three entry points use the same Rust rules. A tool works without an account or an application backend, and input is processed on the user's device.
 
 The navigation hierarchy is **category → tool → operation**. A category groups related tools in the sidebar; a tool has its own page and stable ID; operations appear as tabs within that page. For example, Base64 encoding and decoding share one tool page.
 
@@ -136,9 +136,13 @@ Random generation uses the platform's secure randomness source. Impossible uniqu
 | `qr-read`       | `decode`                           | Decode one or more QR codes from an image                          |
 | `barcode`       | `generate`                         | Code128 B, EAN13, Code39, SVG / PNG export                         |
 | `image-resize`  | `resize`, `crop`, `rotate`, `info` | Dimensions, image metadata, crop bounds, and right-angle rotation  |
-| `image-convert` | `convert`                          | PNG / JPEG / WebP / BMP output                                     |
+| `image-convert` | `convert` | Batch PNG / JPEG / lossless WebP / BMP conversion |
+| `image-compress` | `compress` | JPEG quality, lossless PNG compression and WebP export |
+| `image-icon` | `generate` | Multi-size ICO, contain padding or centered crop |
 
-Input supports PNG, JPEG, GIF, WebP, BMP, and ICO. GIF reads its first frame; animated output is not included. WebP export is lossless. The quality option applies to JPEG. Input pixel counts and output dimensions are checked before expensive processing.
+Input supports PNG, JPEG, GIF, WebP, BMP, and ICO. Animated inputs require explicit first-frame extraction in conversion, compression, and icon generation. EXIF orientation is corrected; EXIF is removed by default and may be preserved for PNG / JPEG / WebP. Embedded RGB or grayscale ICC profiles are converted to sRGB. CMYK, high-bit-depth, unsupported profiles, and oversized inputs fail explicitly. JPEG quality and PNG compression have separate controls; WebP output is lossless.
+
+The graphical workbench imports up to 100 files, runs a sequential queue, previews only the selected file, and exports individual files or a ZIP with a JSON report. A failed file does not discard completed results. Browser and desktop batches use a cancelable WASM worker; the CLI uses the same core natively, with repeated `--input` paths or `--batch`. Limits are 64 MiB per file, 128 MiB total input, 16 million pixels, 8192 pixels per side, 20 MiB per converted image, and 120 MiB retained batch results. See [docs/images.md](docs/images.md).
 
 ### 3.8 Web and networking (`web`)
 
@@ -183,6 +187,7 @@ flowchart LR
     DESKTOP[Tauri desktop and shared UI] --> IPC[Native IPC adapter]
     IPC --> NATIVE
     WEB[Static web and shared UI] --> WORKER[Web Worker]
+    DESKTOP -->|Cancelable image batches| WORKER
     WORKER --> WASM[WASM kittray-core]
     CATALOG[catalog.json] --> CLI
     CATALOG --> DESKTOP
@@ -308,8 +313,8 @@ The static web archive includes a Python standard-library server and `start-web.
 ## 9. Verification
 
 - Native Rust tests run the shared vectors and check precision, format mapping, Markdown resource filtering, incremental digests, and QR round trips.
-- CLI tests run 157 shared vectors, binary pipes, streamed file processing, and overwrite protection.
-- Browser tests run the WASM vectors and all 96 operations across 46 tool pages.
+- CLI tests run 159 shared vectors, binary pipes, streamed file processing, and overwrite protection.
+- Browser tests run the WASM vectors and all 98 operations across 48 tool pages.
 - Browser coverage includes exports, image previews, responsive layout, offline refresh, legacy cache cleanup, and unexpected external requests.
 - Desktop verification covers launch, the renamed application and window title, native IPC, and JSON numeric precision. Earlier v0.1.0 verification also exercised native copy / save, file hashing, Markdown, and QR previews.
 - macOS signatures, archive contents, executable modes, checksums, and the packaged CLI are checked during local release verification.
@@ -333,7 +338,7 @@ No network-dependent tool should silently upload local input. If a future featur
 
 ## 11. Public project website
 
-The website is an independent Astro static application in `site/`, adapted from the MIT-licensed AstroWind template. It uses the existing kittray visual identity and actual application screenshots. Its pages include the homepage, the category directory, 46 tool guides, getting-started and platform documentation, downloads, changelog, privacy, and template credits.
+The website is an independent Astro static application in `site/`, adapted from the MIT-licensed AstroWind template. It uses the existing kittray visual identity and actual application screenshots. Its pages include the homepage, the category directory, 48 tool guides, getting-started and platform documentation, downloads, changelog, privacy, and template credits.
 
 The directory is keyed by the shared `catalog.json` tool IDs and operation counts, with localized names, descriptions, and parameter labels shared with the application. It links directly to the existing app's hash routes. Website pages do not load the app's React / WASM runtime, and the website does not register a service worker.
 

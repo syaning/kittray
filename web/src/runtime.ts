@@ -34,6 +34,8 @@ const pending = new Map<
 >();
 export const desktop =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+export const isBatchImageTool = (id: string) =>
+  ["image-convert", "image-compress", "image-icon"].includes(id);
 function getWorker() {
   if (!worker) {
     worker = new Worker(new URL("./worker.ts", import.meta.url), {
@@ -63,7 +65,12 @@ export async function execute(
   file?: File,
   progress?: (n: number) => void,
 ): Promise<Response> {
-  if (desktop && !(file && request.tool === "hash")) {
+  // Worker termination can interrupt image encoding on desktop as well as web.
+  if (
+    desktop &&
+    !isBatchImageTool(request.tool) &&
+    !(file && request.tool === "hash")
+  ) {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke<Response>("execute", { request });
   }

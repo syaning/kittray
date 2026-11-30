@@ -60,3 +60,13 @@ By default, the CLI prints the raw result. `--output-mode json` produces a struc
 | `3`  | I/O failure                |
 
 File and pipe Hash / Base64 processing can stream data. Other tools have bounded complete inputs; see [limits](/docs/limits/).
+
+## Image batches
+
+```sh
+kittray image-convert --input a.png --input b.jpg --format webp --output images.zip
+kittray image-compress --batch --input photo.png --format jpeg --output images.zip
+kittray image-icon --input logo.png --set sizes=16,32,48,128,256 --output logo.ico
+```
+
+Repeated `--input` paths enable image ZIP batches; `--batch` also supports a one-file ZIP. The archive includes successful results and `report.json`. Partial or complete batch failure writes the archive and exits with code 2. JSON output mode returns one structured response containing the ZIP bytes and report. Batch mode requires regular file inputs.

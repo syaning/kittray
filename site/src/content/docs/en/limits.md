@@ -37,6 +37,8 @@ Base64 is encoding, not encryption. MD5 is included for legacy compatibility. JW
 
 ## Images and previews
 
-Image input supports PNG, JPEG, GIF, WebP, BMP, and ICO. GIF reads the first frame; animated output is not supported. WebP output is lossless, and the quality setting applies to JPEG.
+Image input supports PNG, JPEG, GIF, WebP, BMP, and ICO. Conversion, compression, and icon generation reject animations unless first-frame extraction is explicitly selected. WebP output is lossless; quality applies to JPEG, while PNG uses lossless compression modes. EXIF orientation is applied before export. EXIF is removed by default; RGB/grayscale ICC profiles are converted to sRGB. CMYK, high-bit-depth images, and unsupported color profiles are rejected.
+
+Image batches accept up to 100 files: 64 MiB per file, 128 MiB total input, 16 million pixels and 8192 pixels per side, 20 MiB per converted image, and 120 MiB retained results. Files run sequentially. Partial failures preserve successful results and appear in the ZIP report.
 
 Markdown previews sanitize HTML and remove scripts and remote media. Decimal expressions use a restricted parser and do not run arbitrary code.

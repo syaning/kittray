@@ -7,12 +7,13 @@ use std::{
     io::{self, IsTerminal, Read, Write},
     path::PathBuf,
 };
+mod image_batch;
 
 #[derive(Parser, Debug)]
 #[command(
     name = "kittray",
     version,
-    about = "kittray · 46 local developer and office tools in 10 categories",
+    about = "kittray · Local developer and office tools in 10 categories",
     long_about = "kittray · A local-first Rust toolbox\n\nExamples:\n  kittray list\n  kittray json format --text '{\"a\":1}'\n  kittray hash sha256 --input archive.zip\n  kittray timestamp from-unix --text 0 --unit ms\n  kittray qr text --text hello --set format=png --output qr.png\n  kittray describe regex\n\nUse --set key=value to configure a tool. Run kittray describe <tool> for operations, defaults, and examples."
 )]
 struct Args {
@@ -23,9 +24,12 @@ struct Args {
     /// Read primary input from this literal text.
     #[arg(long, conflicts_with = "input", allow_hyphen_values = true)]
     text: Option<String>,
-    /// Read primary input from a file; use - for stdin.
+    /// Read input from a file; repeat for an image batch, or use - for stdin.
     #[arg(short, long)]
-    input: Option<PathBuf>,
+    input: Vec<PathBuf>,
+    /// Export an image batch as ZIP, including a per-file report.
+    #[arg(long)]
+    batch: bool,
     /// Provide a second literal text input.
     #[arg(long)]
     secondary: Option<String>,
@@ -70,6 +74,9 @@ fn main() {
     let args = Args::parse();
     let result = run(&args);
     if let Err((code, e)) = result {
+        if e.is_empty() {
+            std::process::exit(code);
+        }
         if code == 0 {
             std::process::exit(0)
         };
@@ -202,8 +209,11 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
             format!("Unknown operation: {operation}. Run kittray describe {tool} for usage."),
         ));
     }
+    if a.batch || a.input.len() > 1 {
+        return image_batch::run(a, tool, &operation, Value::Object(options));
+    }
     if a.text.is_none()
-        && (a.input.is_some() || !io::stdin().is_terminal())
+        && (!a.input.is_empty() || !io::stdin().is_terminal())
         && tool == "hash"
         && a.output_mode == "raw"
     {
@@ -232,7 +242,7 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
         return write_output(a, o, false).map_err(ioerr);
     }
     if a.text.is_none()
-        && (a.input.is_some() || !io::stdin().is_terminal())
+        && (!a.input.is_empty() || !io::stdin().is_terminal())
         && (operation == "encode" || a.output.is_some() || !io::stdout().is_terminal())
         && tool == "base64"
         && a.output_mode == "raw"
@@ -270,7 +280,7 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
     }
     let bytes = if let Some(t) = &a.text {
         t.as_bytes().to_vec()
-    } else if a.input.is_some() || !io::stdin().is_terminal() {
+    } else if !a.input.is_empty() || !io::stdin().is_terminal() {
         let mut v = vec![];
         input_reader(a)
             .map_err(ioerr)?
@@ -338,6 +348,9 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
     if tool == "json" && operation == "validate" {
         return Ok(());
     }
+    for warning in &response.warnings {
+        eprintln!("Warning: {warning}");
+    }
     write_output(
         a,
         response.output.unwrap(),
@@ -346,7 +359,7 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
     .map_err(ioerr)
 }
 fn input_reader(a: &Args) -> io::Result<Box<dyn Read>> {
-    if let Some(p) = &a.input {
+    if let Some(p) = a.input.first() {
         if p.as_os_str() != "-" {
             return Ok(Box::new(fs::File::open(p)?));
         }
@@ -355,7 +368,7 @@ fn input_reader(a: &Args) -> io::Result<Box<dyn Read>> {
 }
 fn output_writer(a: &Args, binary: bool) -> io::Result<Box<dyn Write>> {
     if let Some(p) = &a.output {
-        if a.input.as_ref().is_some_and(|input| {
+        if a.input.iter().any(|input| {
             input == p
                 || (input
                     .canonicalize()

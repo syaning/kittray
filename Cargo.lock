@@ -2494,7 +2494,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-cli"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2507,7 +2507,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ammonia",
  "anyhow",
@@ -2520,6 +2520,7 @@ dependencies = [
  "cron",
  "csv",
  "getrandom 0.2.17",
+ "gif",
  "hex",
  "hmac",
  "html-escape",
@@ -2528,6 +2529,7 @@ dependencies = [
  "ipnet",
  "md-5",
  "mime_guess",
+ "moxcms",
  "percent-encoding",
  "pulldown-cmark",
  "qrcode",
@@ -2548,7 +2550,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-desktop"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -2561,7 +2563,7 @@ dependencies = [
 
 [[package]]
 name = "kittray-wasm"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kittray-core",
  "serde_json",

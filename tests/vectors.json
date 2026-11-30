@@ -1203,7 +1203,53 @@
       "options": {
         "format": "png",
         "quality": 85,
-        "background": "white"
+        "compression": "default",
+        "background": "#ffffff",
+        "animation": "reject",
+        "metadata": "strip",
+        "width": 0,
+        "height": 0,
+        "keepAspect": true
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-compress/compress",
+    "request": {
+      "tool": "image-compress",
+      "op": "compress",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "format": "png",
+        "quality": 85,
+        "compression": "default",
+        "background": "#ffffff",
+        "animation": "reject",
+        "metadata": "strip",
+        "width": 0,
+        "height": 0,
+        "keepAspect": true
+      },
+      "now": "2026-11-28T12:00:00Z"
+    },
+    "ok": true
+  },
+  {
+    "name": "image-icon/generate",
+    "request": {
+      "tool": "image-icon",
+      "op": "generate",
+      "input": "",
+      "secondary": "",
+      "options": {
+        "sizes": "16,32,48,64,128,256",
+        "fit": "contain",
+        "transparent": true,
+        "background": "#ffffff",
+        "animation": "reject"
       },
       "now": "2026-11-28T12:00:00Z"
     },

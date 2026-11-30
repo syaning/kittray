@@ -83,7 +83,7 @@ try {
       locales[locale].htmlLang,
     );
     await expect(page).toHaveTitle(t("app.title"));
-    await expect(page.locator(".tool-card")).toHaveCount(46);
+    await expect(page.locator(".tool-card")).toHaveCount(catalog.tools.length);
     await page.screenshot({ path: shot("home") });
     if (locale === "en") {
       const results = await page.evaluate(async (vectors) => {
@@ -103,7 +103,13 @@ try {
         for (const test of vectors) {
           const request = { ...test.request };
           if (
-            ["qr-read", "image-resize", "image-convert"].includes(request.tool)
+            [
+              "qr-read",
+              "image-resize",
+              "image-convert",
+              "image-compress",
+              "image-icon",
+            ].includes(request.tool)
           )
             request.bytes = fixture;
           const response = JSON.parse(wasm.execute(JSON.stringify(request)));
@@ -188,7 +194,15 @@ try {
           .getByRole("button", { name: t("app.example"), exact: true })
           .click();
         if (tool.inputKind === "image")
-          await expect(page.locator(".drop-zone strong")).toContainText(".png");
+          await expect(
+            page.locator(
+              ["image-convert", "image-compress", "image-icon"].includes(
+                tool.id,
+              )
+                ? ".image-file-name"
+                : ".drop-zone strong",
+            ),
+          ).toContainText(".png");
         if (tool.id === "lines" && operation.id === "split")
           await page
             .getByLabel(t("app.inputContent"))
@@ -316,7 +330,7 @@ try {
       .getByRole("navigation")
       .getByRole("button", { name: new RegExp(t("app.allTools")) })
       .click();
-    await expect(page.locator(".tool-card")).toHaveCount(46);
+    await expect(page.locator(".tool-card")).toHaveCount(catalog.tools.length);
     for (const width of [390, 360]) {
       await page.setViewportSize({ width, height: 844 });
       expect(
@@ -336,7 +350,9 @@ try {
         .locator(".category-chips")
         .getByRole("button", { name: t("app.all"), exact: true })
         .click();
-      await expect(page.locator(".tool-card")).toHaveCount(46);
+      await expect(page.locator(".tool-card")).toHaveCount(
+        catalog.tools.length,
+      );
       await openSettings();
       await expect(
         settings.getByRole("radio", {
@@ -376,7 +392,7 @@ try {
     });
     await context.setOffline(true);
     await page.reload();
-    await expect(page.locator(".tool-card")).toHaveCount(46);
+    await expect(page.locator(".tool-card")).toHaveCount(catalog.tools.length);
     await setLanguage(other);
     await openSettings();
     await settings
@@ -400,7 +416,7 @@ try {
     reports.push({
       locale,
       passed: true,
-      uiTools: 46,
+      uiTools: catalog.tools.length,
       uiOperations: operations,
       languageSwitch: true,
       persistedPreference: true,
@@ -426,8 +442,11 @@ try {
         origin,
         passed: true,
         vectors: vectors.length,
-        uiTools: 46,
-        uiOperations: 96,
+        uiTools: catalog.tools.length,
+        uiOperations: catalog.tools.reduce(
+          (n, t) => n + t.operations.length,
+          0,
+        ),
         locales: reports,
         offline: true,
         mobile: true,

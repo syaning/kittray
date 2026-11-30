@@ -60,3 +60,13 @@ kittray data-convert --text '{"name":"kittray"}' --options '{"from":"json","to":
 | `3`    | 输入输出失败   |
 
 命令行中的文件、管道摘要与 Base64 操作支持流式处理。其他工具按完整输入处理并有相应上限，详见[行为与限制](/docs/limits/)。
+
+## 批量图片处理
+
+```sh
+kittray image-convert --input a.png --input b.jpg --format webp --output images.zip
+kittray image-compress --batch --input photo.png --format jpeg --output images.zip
+kittray image-icon --input logo.png --set sizes=16,32,48,128,256 --output logo.ico
+```
+
+重复使用 `--input` 可批量导出图片 ZIP；`--batch` 也支持单文件 ZIP。归档包含成功结果与 `report.json`。部分或全部失败时仍写出归档，并以状态码 2 退出。JSON 输出模式返回包含 ZIP 数据与报告的一条结构化响应；批处理需要常规文件输入。

@@ -108,7 +108,7 @@ try {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByRole("button", { name: t("site.nav.theme") }).click();
     await page.goto(url("/tools/"));
-    await expect(page.locator(".tool-card")).toHaveCount(46);
+    await expect(page.locator(".tool-card")).toHaveCount(catalog.tools.length);
     await page
       .getByRole("searchbox", { name: t("site.tools.search") })
       .fill("sha256");

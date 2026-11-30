@@ -17,6 +17,7 @@ const root = resolve(import.meta.dirname, "..");
 const { version } = JSON.parse(
   readFileSync(resolve(root, "package.json"), "utf8"),
 );
+const catalog = JSON.parse(readFileSync(resolve(root, "catalog.json"), "utf8"));
 const dest = resolve(root, "artifacts/release");
 const app = resolve(root, "target/release/bundle/macos/kittray.app");
 const dmg = resolve(
@@ -43,6 +44,7 @@ copyFileSync(resolve(root, "catalog.json"), resolve(dest, "catalog.json"));
 for (const file of [
   "cli-test-report.json",
   "web-test-report.json",
+  "images-test-report.json",
   "desktop-test-report.json",
 ])
   if (existsSync(resolve(root, "artifacts", file)))
@@ -131,9 +133,12 @@ writeFileSync(
       builtAt: new Date().toISOString(),
       platform: process.platform,
       architecture: process.arch,
-      categories: 10,
-      tools: 46,
-      operations: 96,
+      categories: catalog.categories.length,
+      tools: catalog.tools.length,
+      operations: catalog.tools.reduce(
+        (n, tool) => n + tool.operations.length,
+        0,
+      ),
       files: entries,
     },
     null,

@@ -1872,12 +1872,12 @@
     {
       "id": "image-convert",
       "category": "image",
-      "name": "图像格式与压缩",
-      "description": "本地转换 PNG、JPEG、WebP、BMP。",
+      "name": "图片格式转换",
+      "description": "批量转换 PNG、JPEG、WebP、BMP，处理透明度、方向与色彩。",
       "operations": [
         {
           "id": "convert",
-          "label": "转换与压缩"
+          "label": "格式转换"
         }
       ],
       "sample": "",
@@ -1913,25 +1913,277 @@
           "default": 85
         },
         {
-          "id": "background",
-          "label": "JPEG 透明区域底色",
+          "id": "compression",
+          "label": "PNG 压缩",
           "type": "select",
           "choices": [
             {
-              "value": "white",
-              "label": "白色"
+              "value": "default",
+              "label": "default"
             },
             {
-              "value": "black",
-              "label": "黑色"
+              "value": "fast",
+              "label": "fast"
+            },
+            {
+              "value": "best",
+              "label": "best"
             }
           ],
-          "default": "white"
+          "default": "default"
+        },
+        {
+          "id": "background",
+          "label": "透明区域底色",
+          "type": "text",
+          "default": "#ffffff"
+        },
+        {
+          "id": "animation",
+          "label": "动画处理",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "检测到动画时报错"
+            },
+            {
+              "value": "first",
+              "label": "明确提取首帧"
+            }
+          ],
+          "default": "reject"
+        },
+        {
+          "id": "metadata",
+          "label": "EXIF 元数据",
+          "type": "select",
+          "choices": [
+            {
+              "value": "strip",
+              "label": "移除（默认）"
+            },
+            {
+              "value": "preserve",
+              "label": "保留（含定位信息）"
+            }
+          ],
+          "default": "strip"
+        },
+        {
+          "id": "width",
+          "label": "最大宽度（0 为原始）",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "id": "height",
+          "label": "最大高度（0 为原始）",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "id": "keepAspect",
+          "label": "保持比例",
+          "type": "checkbox",
+          "default": true
         }
       ],
       "secondary": null,
       "inputKind": "image",
-      "keywords": ""
+      "keywords": "image photo batch png jpg jpeg webp bmp gif ico 图片 批量"
+    },
+    {
+      "id": "image-compress",
+      "category": "image",
+      "name": "图片压缩",
+      "description": "按格式调整压缩设置，预览体积变化并批量导出。",
+      "operations": [
+        {
+          "id": "compress",
+          "label": "压缩"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "format",
+          "label": "输出格式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "png",
+              "label": "png"
+            },
+            {
+              "value": "jpeg",
+              "label": "jpeg"
+            },
+            {
+              "value": "webp",
+              "label": "webp"
+            },
+            {
+              "value": "bmp",
+              "label": "bmp"
+            }
+          ],
+          "default": "png"
+        },
+        {
+          "id": "quality",
+          "label": "JPEG 质量",
+          "type": "number",
+          "default": 85
+        },
+        {
+          "id": "compression",
+          "label": "PNG 压缩",
+          "type": "select",
+          "choices": [
+            {
+              "value": "default",
+              "label": "default"
+            },
+            {
+              "value": "fast",
+              "label": "fast"
+            },
+            {
+              "value": "best",
+              "label": "best"
+            }
+          ],
+          "default": "default"
+        },
+        {
+          "id": "background",
+          "label": "透明区域底色",
+          "type": "text",
+          "default": "#ffffff"
+        },
+        {
+          "id": "animation",
+          "label": "动画处理",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "检测到动画时报错"
+            },
+            {
+              "value": "first",
+              "label": "明确提取首帧"
+            }
+          ],
+          "default": "reject"
+        },
+        {
+          "id": "metadata",
+          "label": "EXIF 元数据",
+          "type": "select",
+          "choices": [
+            {
+              "value": "strip",
+              "label": "移除（默认）"
+            },
+            {
+              "value": "preserve",
+              "label": "保留（含定位信息）"
+            }
+          ],
+          "default": "strip"
+        },
+        {
+          "id": "width",
+          "label": "最大宽度（0 为原始）",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "id": "height",
+          "label": "最大高度（0 为原始）",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "id": "keepAspect",
+          "label": "保持比例",
+          "type": "checkbox",
+          "default": true
+        }
+      ],
+      "secondary": null,
+      "inputKind": "image",
+      "keywords": "image compression optimize batch 图片压缩"
+    },
+    {
+      "id": "image-icon",
+      "category": "image",
+      "name": "图标生成",
+      "description": "生成多尺寸 ICO，保留比例、透明留白或居中裁剪。",
+      "operations": [
+        {
+          "id": "generate",
+          "label": "生成 ICO"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "sizes",
+          "label": "图标尺寸（逗号分隔）",
+          "type": "text",
+          "default": "16,32,48,64,128,256"
+        },
+        {
+          "id": "fit",
+          "label": "适配方式",
+          "type": "select",
+          "choices": [
+            {
+              "value": "contain",
+              "label": "等比留白"
+            },
+            {
+              "value": "cover",
+              "label": "居中裁剪"
+            }
+          ],
+          "default": "contain"
+        },
+        {
+          "id": "transparent",
+          "label": "透明背景",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "id": "background",
+          "label": "背景色",
+          "type": "text",
+          "default": "#ffffff"
+        },
+        {
+          "id": "animation",
+          "label": "动画处理",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "检测到动画时报错"
+            },
+            {
+              "value": "first",
+              "label": "明确提取首帧"
+            }
+          ],
+          "default": "reject"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "image",
+      "keywords": "ico favicon icon 图标"
     },
     {
       "id": "url",

@@ -40,3 +40,5 @@ serde_yaml = "0.9"
 toml = "0.8"
 csv = "1"
 rust_decimal = { version = "1", features = ["maths", "serde-with-str"] }
+gif = "=0.14.2"
+moxcms = "=0.8.1"
