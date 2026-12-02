@@ -203,6 +203,10 @@ try {
                 : ".drop-zone strong",
             ),
           ).toContainText(".png");
+        if (tool.inputKind === "pdf")
+          await expect(page.locator(".pdf-file-name").first()).toContainText(
+            /\.(pdf|png)/,
+          );
         if (tool.id === "lines" && operation.id === "split")
           await page
             .getByLabel(t("app.inputContent"))

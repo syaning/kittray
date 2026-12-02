@@ -70,3 +70,15 @@ kittray image-icon --input logo.png --set sizes=16,32,48,128,256 --output logo.i
 ```
 
 重复使用 `--input` 可批量导出图片 ZIP；`--batch` 也支持单文件 ZIP。归档包含成功结果与 `report.json`。部分或全部失败时仍写出归档，并以状态码 2 退出。JSON 输出模式返回包含 ZIP 数据与报告的一条结构化响应；批处理需要常规文件输入。
+
+## PDF 工具
+
+```sh
+kittray pdf-pages merge --input a.pdf --input b.pdf --output combined.pdf
+kittray pdf-pages extract --input document.pdf --set pages=1-3,5 --output selected.pdf
+kittray pdf-images to-images --input document.pdf --set pages=1-3 --output pages.zip
+kittray pdf-security encrypt --input document.pdf --new-password-file password.txt --output protected.pdf
+kittray pdf-security decrypt --input protected.pdf --password-file password.txt --output decrypted.pdf
+```
+
+合并 PDF 或图片转 PDF 时可重复使用 `--input`。单个 PDF 可通过标准输入传入。密码文件使用 UTF-8 编码，读取时移除一个末尾换行。输出不能覆盖输入文件或密码文件，包括硬链接。

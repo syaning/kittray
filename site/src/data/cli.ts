@@ -14,5 +14,18 @@ export const examples: Record<string, string> = {
     "kittray image-compress --input photo.png --format png --set compression=best --output smaller.png",
   "image-icon":
     "kittray image-icon --input logo.png --set sizes=16,32,48,128,256 --output logo.ico",
+  "pdf-pages":
+    "kittray pdf-pages merge --input a.pdf --input b.pdf --output combined.pdf",
+  "pdf-images":
+    "kittray pdf-images to-images --input document.pdf --set pages=1-3 --format png --output pages.zip",
+  "pdf-text":
+    "kittray pdf-text --input document.pdf --set pages=all --output text.txt",
+  "pdf-info": "kittray pdf-info --input document.pdf",
+  "pdf-metadata":
+    "kittray pdf-metadata edit --input document.pdf --set title=Report --output report.pdf",
+  "pdf-compress":
+    "kittray pdf-compress --input document.pdf --output optimized.pdf",
+  "pdf-security":
+    "kittray pdf-security encrypt --input document.pdf --new-password-file password.txt --output protected.pdf",
   "data-convert": `kittray data-convert --text '{"name":"kittray"}' --set from=json --set to=yaml`,
 };

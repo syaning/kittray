@@ -14,6 +14,7 @@ mod images;
 mod media;
 mod network;
 mod office;
+pub mod pdf;
 mod text;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -158,6 +159,8 @@ pub fn execute(r: Request) -> Response {
         "url" | "jwt" | "ip" | "http-status" | "mime" => network::run(&r),
         "radix" | "storage" | "units" | "color" | "calculator" => convert::run(&r),
         "markdown" | "table" | "chinese" | "money" => office::run(&r),
+        "pdf-pages" | "pdf-images" | "pdf-text" | "pdf-info" | "pdf-metadata" | "pdf-compress"
+        | "pdf-security" => pdf::run(&r),
         _ => Err(anyhow::anyhow!("Unknown tool: {}", r.tool)),
     };
     match result {
@@ -172,6 +175,8 @@ pub fn execute(r: Request) -> Response {
                 .contains(&r.tool.as_str())
             {
                 images::warnings(&r, &o)
+            } else if r.tool.starts_with("pdf-") {
+                pdf::warnings(&r, &o)
             } else if r.tool == "jwt" {
                 vec![i18n::message(
                     &r.locale,

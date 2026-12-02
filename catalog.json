@@ -43,6 +43,12 @@
       "description": "在像素与信息之间"
     },
     {
+      "id": "pdf",
+      "name": "PDF",
+      "icon": "FileText",
+      "description": "Local document and page tools"
+    },
+    {
       "id": "web",
       "name": "Web 与网络",
       "icon": "Globe",
@@ -2184,6 +2190,416 @@
       "secondary": null,
       "inputKind": "image",
       "keywords": "ico favicon icon 图标"
+    },
+    {
+      "id": "pdf-pages",
+      "category": "pdf",
+      "name": "PDF pages",
+      "description": "Merge, split, extract, delete, reorder, reverse, and rotate PDF pages.",
+      "operations": [
+        {
+          "id": "merge",
+          "label": "Merge"
+        },
+        {
+          "id": "split",
+          "label": "Split"
+        },
+        {
+          "id": "extract",
+          "label": "Extract"
+        },
+        {
+          "id": "delete",
+          "label": "Delete pages"
+        },
+        {
+          "id": "reorder",
+          "label": "Reorder"
+        },
+        {
+          "id": "reverse",
+          "label": "Reverse"
+        },
+        {
+          "id": "rotate",
+          "label": "Rotate"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": ""
+        },
+        {
+          "id": "pages",
+          "label": "Pages (1-3,5 or all)",
+          "type": "text",
+          "default": "all",
+          "whenOps": [
+            "split",
+            "extract",
+            "delete",
+            "reorder",
+            "rotate"
+          ]
+        },
+        {
+          "id": "chunkSize",
+          "label": "Pages per part",
+          "type": "number",
+          "default": 1,
+          "whenOps": [
+            "split"
+          ]
+        },
+        {
+          "id": "angle",
+          "label": "Clockwise rotation",
+          "type": "select",
+          "choices": [
+            {
+              "value": "90",
+              "label": "90"
+            },
+            {
+              "value": "180",
+              "label": "180"
+            },
+            {
+              "value": "270",
+              "label": "270"
+            }
+          ],
+          "default": "90",
+          "whenOps": [
+            "rotate"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf merge split extract rotate 合并 拆分 旋转"
+    },
+    {
+      "id": "pdf-images",
+      "category": "pdf",
+      "name": "PDF and images",
+      "description": "Create a PDF from images, or render PDF pages as PNG or JPEG.",
+      "operations": [
+        {
+          "id": "to-pdf",
+          "label": "Images to PDF"
+        },
+        {
+          "id": "to-images",
+          "label": "PDF to images"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": "",
+          "whenOps": [
+            "to-images"
+          ]
+        },
+        {
+          "id": "pages",
+          "label": "Pages (1-3,5 or all)",
+          "type": "text",
+          "default": "all",
+          "whenOps": [
+            "to-images"
+          ]
+        },
+        {
+          "id": "paper",
+          "label": "Page size",
+          "type": "select",
+          "choices": [
+            {
+              "value": "a4",
+              "label": "A4"
+            },
+            {
+              "value": "letter",
+              "label": "US Letter"
+            },
+            {
+              "value": "image",
+              "label": "Match image"
+            }
+          ],
+          "default": "a4",
+          "whenOps": [
+            "to-pdf"
+          ]
+        },
+        {
+          "id": "margin",
+          "label": "Margin (points)",
+          "type": "number",
+          "default": 24,
+          "whenOps": [
+            "to-pdf"
+          ]
+        },
+        {
+          "id": "dpi",
+          "label": "Resolution (DPI)",
+          "type": "number",
+          "default": 96
+        },
+        {
+          "id": "format",
+          "label": "Image format",
+          "type": "select",
+          "choices": [
+            {
+              "value": "png",
+              "label": "png"
+            },
+            {
+              "value": "jpeg",
+              "label": "jpeg"
+            }
+          ],
+          "default": "png",
+          "whenOps": [
+            "to-images"
+          ]
+        },
+        {
+          "id": "quality",
+          "label": "JPEG quality",
+          "type": "number",
+          "default": 90,
+          "whenOps": [
+            "to-images"
+          ]
+        },
+        {
+          "id": "animation",
+          "label": "Animated images",
+          "type": "select",
+          "choices": [
+            {
+              "value": "reject",
+              "label": "Reject animation"
+            },
+            {
+              "value": "first",
+              "label": "Extract first frame"
+            }
+          ],
+          "default": "reject",
+          "whenOps": [
+            "to-pdf"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf images png jpeg 图片 PDF"
+    },
+    {
+      "id": "pdf-text",
+      "category": "pdf",
+      "name": "PDF text",
+      "description": "Extract the existing text layer from selected PDF pages.",
+      "operations": [
+        {
+          "id": "extract",
+          "label": "Extract text"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": ""
+        },
+        {
+          "id": "pages",
+          "label": "Pages (1-3,5 or all)",
+          "type": "text",
+          "default": "all"
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf text extract 文本 提取"
+    },
+    {
+      "id": "pdf-info",
+      "category": "pdf",
+      "name": "PDF information",
+      "description": "Inspect page count, version, metadata, page boxes, and rotation.",
+      "operations": [
+        {
+          "id": "inspect",
+          "label": "Inspect"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf info metadata 信息 页数"
+    },
+    {
+      "id": "pdf-metadata",
+      "category": "pdf",
+      "name": "PDF metadata",
+      "description": "Inspect, replace, or clear document information and XMP metadata.",
+      "operations": [
+        {
+          "id": "inspect",
+          "label": "Inspect"
+        },
+        {
+          "id": "edit",
+          "label": "Edit"
+        },
+        {
+          "id": "clear",
+          "label": "Clear"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": ""
+        },
+        {
+          "id": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "kittray",
+          "whenOps": [
+            "edit"
+          ]
+        },
+        {
+          "id": "author",
+          "label": "Author",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "edit"
+          ]
+        },
+        {
+          "id": "subject",
+          "label": "Subject",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "edit"
+          ]
+        },
+        {
+          "id": "keywords",
+          "label": "Keywords",
+          "type": "text",
+          "default": "",
+          "whenOps": [
+            "edit"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf metadata title author 元数据"
+    },
+    {
+      "id": "pdf-compress",
+      "category": "pdf",
+      "name": "PDF optimization",
+      "description": "Remove unreachable objects and compress streams without rasterizing pages.",
+      "operations": [
+        {
+          "id": "optimize",
+          "label": "Optimize"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": ""
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf compress optimize 压缩 优化"
+    },
+    {
+      "id": "pdf-security",
+      "category": "pdf",
+      "name": "PDF passwords",
+      "description": "Add AES-256 password protection or decrypt a PDF using its password.",
+      "operations": [
+        {
+          "id": "encrypt",
+          "label": "Encrypt"
+        },
+        {
+          "id": "decrypt",
+          "label": "Decrypt"
+        }
+      ],
+      "sample": "",
+      "options": [
+        {
+          "id": "password",
+          "label": "Current PDF password",
+          "type": "password",
+          "default": ""
+        },
+        {
+          "id": "newPassword",
+          "label": "New opening password",
+          "type": "password",
+          "default": "",
+          "whenOps": [
+            "encrypt"
+          ]
+        },
+        {
+          "id": "ownerPassword",
+          "label": "Owner password (optional)",
+          "type": "password",
+          "default": "",
+          "whenOps": [
+            "encrypt"
+          ]
+        }
+      ],
+      "secondary": null,
+      "inputKind": "pdf",
+      "keywords": "pdf password encrypt decrypt 加密 解密 密码"
     },
     {
       "id": "url",

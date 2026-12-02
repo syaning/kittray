@@ -45,6 +45,7 @@ for (const file of [
   "cli-test-report.json",
   "web-test-report.json",
   "images-test-report.json",
+  "pdf-test-report.json",
   "desktop-test-report.json",
 ])
   if (existsSync(resolve(root, "artifacts", file)))

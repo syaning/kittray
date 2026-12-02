@@ -36,6 +36,7 @@ export const desktop =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const isBatchImageTool = (id: string) =>
   ["image-convert", "image-compress", "image-icon"].includes(id);
+export const isPdfTool = (id: string) => id.startsWith("pdf-");
 function getWorker() {
   if (!worker) {
     worker = new Worker(new URL("./worker.ts", import.meta.url), {
@@ -69,6 +70,7 @@ export async function execute(
   if (
     desktop &&
     !isBatchImageTool(request.tool) &&
+    !isPdfTool(request.tool) &&
     !(file && request.tool === "hash")
   ) {
     const { invoke } = await import("@tauri-apps/api/core");

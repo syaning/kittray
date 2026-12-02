@@ -10,6 +10,7 @@ const icons: Record<string, string> = {
   text: "text",
   generator: "spark",
   image: "image",
+  pdf: "office",
   web: "globe",
   converter: "convert",
   office: "office",
@@ -22,11 +23,13 @@ export function toolData(locale: Locale) {
   }));
   const tools = catalog.tools.map((tool) => {
     const input =
-      tool.inputKind === "image"
-        ? " --input image.png"
-        : tool.inputKind === "none"
-          ? ""
-          : ` --text ${quote(tool.sample)}`;
+      tool.inputKind === "pdf"
+        ? " --input document.pdf"
+        : tool.inputKind === "image"
+          ? " --input image.png"
+          : tool.inputKind === "none"
+            ? ""
+            : ` --text ${quote(tool.sample)}`;
     const secondary =
       tool.secondary &&
       ["diff", "timezone", "datecalc", "url"].includes(tool.id)

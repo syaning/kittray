@@ -8,12 +8,13 @@ use std::{
     path::PathBuf,
 };
 mod image_batch;
+mod pdf;
 
 #[derive(Parser, Debug)]
 #[command(
     name = "kittray",
     version,
-    about = "kittray · Local developer and office tools in 10 categories",
+    about = "kittray · Local developer and office tools",
     long_about = "kittray · A local-first Rust toolbox\n\nExamples:\n  kittray list\n  kittray json format --text '{\"a\":1}'\n  kittray hash sha256 --input archive.zip\n  kittray timestamp from-unix --text 0 --unit ms\n  kittray qr text --text hello --set format=png --output qr.png\n  kittray describe regex\n\nUse --set key=value to configure a tool. Run kittray describe <tool> for operations, defaults, and examples."
 )]
 struct Args {
@@ -24,12 +25,18 @@ struct Args {
     /// Read primary input from this literal text.
     #[arg(long, conflicts_with = "input", allow_hyphen_values = true)]
     text: Option<String>,
-    /// Read input from a file; repeat for an image batch, or use - for stdin.
+    /// Read input from a file; repeat for image batches or PDF merging, or use - for stdin.
     #[arg(short, long)]
     input: Vec<PathBuf>,
     /// Export an image batch as ZIP, including a per-file report.
     #[arg(long)]
     batch: bool,
+    /// Read the current PDF password from a UTF-8 file (one trailing newline is removed).
+    #[arg(long)]
+    password_file: Option<PathBuf>,
+    /// Read a new PDF opening password from a UTF-8 file.
+    #[arg(long)]
+    new_password_file: Option<PathBuf>,
     /// Provide a second literal text input.
     #[arg(long)]
     secondary: Option<String>,
@@ -209,6 +216,12 @@ fn run(a: &Args) -> Result<(), (i32, String)> {
             format!("Unknown operation: {operation}. Run kittray describe {tool} for usage."),
         ));
     }
+    if tool.starts_with("pdf-") {
+        return pdf::run(a, tool, &operation, Value::Object(options));
+    }
+    if a.password_file.is_some() || a.new_password_file.is_some() {
+        return Err((2, "Password files are supported only by PDF tools".into()));
+    }
     if a.batch || a.input.len() > 1 {
         return image_batch::run(a, tool, &operation, Value::Object(options));
     }
@@ -368,14 +381,20 @@ fn input_reader(a: &Args) -> io::Result<Box<dyn Read>> {
 }
 fn output_writer(a: &Args, binary: bool) -> io::Result<Box<dyn Write>> {
     if let Some(p) = &a.output {
-        if a.input.iter().any(|input| {
-            input == p
-                || (input
-                    .canonicalize()
-                    .ok()
-                    .zip(p.canonicalize().ok())
-                    .is_some_and(|(a, b)| a == b))
-        }) {
+        if a.input
+            .iter()
+            .chain(a.password_file.iter())
+            .chain(a.new_password_file.iter())
+            .any(|input| {
+                input == p
+                    || same_file(input, p)
+                    || (input
+                        .canonicalize()
+                        .ok()
+                        .zip(p.canonicalize().ok())
+                        .is_some_and(|(a, b)| a == b))
+            })
+        {
             return Err(io::Error::other(
                 "Input and output must use different paths",
             ));
@@ -418,4 +437,15 @@ fn write_output(a: &Args, o: Output, exact: bool) -> io::Result<()> {
         Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
         v => v,
     }
+}
+
+fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if let Ok((a, b)) = fs::metadata(a).and_then(|a| fs::metadata(b).map(|b| (a, b))) {
+            return a.dev() == b.dev() && a.ino() == b.ino();
+        }
+    }
+    false
 }

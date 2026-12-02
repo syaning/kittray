@@ -70,3 +70,15 @@ kittray image-icon --input logo.png --set sizes=16,32,48,128,256 --output logo.i
 ```
 
 Repeated `--input` paths enable image ZIP batches; `--batch` also supports a one-file ZIP. The archive includes successful results and `report.json`. Partial or complete batch failure writes the archive and exits with code 2. JSON output mode returns one structured response containing the ZIP bytes and report. Batch mode requires regular file inputs.
+
+## PDF tools
+
+```sh
+kittray pdf-pages merge --input a.pdf --input b.pdf --output combined.pdf
+kittray pdf-pages extract --input document.pdf --set pages=1-3,5 --output selected.pdf
+kittray pdf-images to-images --input document.pdf --set pages=1-3 --output pages.zip
+kittray pdf-security encrypt --input document.pdf --new-password-file password.txt --output protected.pdf
+kittray pdf-security decrypt --input protected.pdf --password-file password.txt --output decrypted.pdf
+```
+
+Repeat `--input` for merging or images-to-PDF. A single PDF may come from stdin. Password files are UTF-8; one trailing newline is removed. Output cannot overwrite an input or password file, including a hard link.

@@ -52,3 +52,7 @@ You can also use any HTTP(S) static server that serves WASM with the correct MIM
 ## Image batches
 
 Image conversion, compression, and icon generation accept multiple files or drag-and-drop. Files run sequentially; select an item to compare the original and result. Export one result or download a ZIP with `report.json`. Canceling keeps completed items. Animated inputs require explicit first-frame extraction. Image files are not saved as session drafts.
+
+## PDF tools
+
+The PDF category includes page management, images, text extraction, information, metadata, lossless optimization, and passwords. Import local files, adjust their order, preview selected pages, and export results. Split and multi-page image exports include a ZIP report. Files and passwords stay in this workbench session and are not stored as drafts. Computation remains local and works offline after the full app has been cached.

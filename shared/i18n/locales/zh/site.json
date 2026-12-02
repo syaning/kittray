@@ -1,6 +1,6 @@
 {
   "site.meta.title": "kittray · 常用工具，触手可及",
-  "site.meta.description": "48 个本地优先的开发与办公工具，支持 JSON 格式化、Base64、摘要、二维码等，提供网页、命令行和 macOS 应用。",
+  "site.meta.description": "55 个本地优先的开发与办公工具，支持 JSON 格式化、Base64、摘要、二维码等，提供网页、命令行和 macOS 应用。",
   "site.nav.skip": "跳转到正文",
   "site.nav.home": "kittray 首页",
   "site.nav.main": "主导航",
@@ -98,7 +98,7 @@
   "site.home.ctaIntro": "选一个工具，完成一个任务，继续向前。",
   "site.home.ctaButton": "打开你的工具台",
   "site.tools.title": "全部工具",
-  "site.tools.description": "浏览 10 个分类下的 48 个开发与办公工具，支持 JSON、Base64、摘要、二维码和日期等本地处理。",
+  "site.tools.description": "浏览 11 个分类下的 55 个开发与办公工具，支持 JSON、Base64、摘要、二维码和日期等本地处理。",
   "site.tools.tagline": "工具目录",
   "site.tools.heading": "日常任务，轻松处理。",
   "site.tools.intro": "{tools} 个工具，{operations} 项操作。按分类浏览，搜索熟悉的名字，或发现新的实用工具。",

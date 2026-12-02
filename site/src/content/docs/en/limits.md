@@ -42,3 +42,9 @@ Image input supports PNG, JPEG, GIF, WebP, BMP, and ICO. Conversion, compression
 Image batches accept up to 100 files: 64 MiB per file, 128 MiB total input, 16 million pixels and 8192 pixels per side, 20 MiB per converted image, and 120 MiB retained results. Files run sequentially. Partial failures preserve successful results and appear in the ZIP report.
 
 Markdown previews sanitize HTML and remove scripts and remote media. Decimal expressions use a restricted parser and do not run arbitrary code.
+
+## PDF tools
+
+PDF tools accept up to 50 files, 32 MiB per file, 64 MiB total, 1000 pages, and 100000 objects. Exports are limited to 64 MiB; splitting or rendering produces at most 100 files. Rendering supports 36–300 DPI, 8192 pixels per side, and 16 million output pixels per page.
+
+Page restructuring does not preserve bookmarks, tags, or named destinations and refuses interactive forms. Rewriting signed PDFs invalidates signatures. Metadata clearing removes Info and XMP, not visible content or all personal data. Text extraction is not OCR. Lossless optimization may not shrink an already optimized file. Some advanced graphics and unembedded CJK fonts may render differently. Single-document edits preserve encryption; merging requires decrypted inputs.

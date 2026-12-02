@@ -1,8 +1,8 @@
 # kittray: Product Design and Technical Architecture
 
-Updated: 2026-11-30
+Updated: 2026-12-02
 
-Status: v0.4.0 with a public Astro website, deployed web tools, and GitHub Release distribution
+Status: v0.5.0 with a public Astro website, deployed web tools, and GitHub Release distribution
 
 Delivery targets: standalone CLI, static web app, and desktop application
 
@@ -10,7 +10,7 @@ Delivery targets: standalone CLI, static web app, and desktop application
 
 kittray collects everyday development and office utilities in a single local-first toolbox. Its name combines **kit** and **tray**: useful tools organized within reach.
 
-The first release implements **10 categories, 48 tool pages, and 98 operations**. All three entry points use the same Rust rules. A tool works without an account or an application backend, and input is processed on the user's device.
+The first release implements **11 categories, 55 tool pages, and 115 operations**. All three entry points use the same Rust rules. A tool works without an account or an application backend, and input is processed on the user's device.
 
 The navigation hierarchy is **category → tool → operation**. A category groups related tools in the sidebar; a tool has its own page and stable ID; operations appear as tabs within that page. For example, Base64 encoding and decoding share one tool page.
 
@@ -179,6 +179,14 @@ Conversions reject incompatible dimensions and out-of-range values. Decimal arit
 
 Markdown previews remove executable content and remote media. Chinese text transformations show before / after results. Currency conversion accepts a bounded decimal amount and requires an explicit policy when more than two fractional digits are supplied.
 
+### 3.11 PDF (`pdf`)
+
+The PDF category contains `pdf-pages` (merge, split, extract, delete, reorder, reverse, rotate), `pdf-images` (images-to-PDF and PDF-to-images), `pdf-text`, `pdf-info`, `pdf-metadata` (inspect, replace, clear), `pdf-compress`, and `pdf-security` (AES-256 encrypt / password-based decrypt).
+
+`lopdf` handles editing and text extraction; `hayro` handles rasterization with bundled standard font substitutes and CMaps. Both compile to native Rust and WASM, so the CLI remains standalone. The graphical PDF workbench uses a cancelable WASM worker in both browser and desktop, plus the existing native save adapter on desktop. Source files and passwords are component state, excluded from drafts and reports. Multi-file requests use `options.files`; single-file callers may continue using `bytes`. The CLI translates repeated `--input` paths into the same contract and accepts password files without requiring command-line password literals.
+
+Page selection is explicit and checked, inherited page resources are materialized before restructuring, and interactive forms are rejected for restructuring. Split and multi-page image outputs are ZIP archives with a JSON report. Single-document edits preserve encryption; merging protected inputs requires explicit prior decryption. The renderer checks output dimensions before bitmap allocation. Limits, rendering caveats, signature effects, metadata scope, and verification details are specified in [docs/pdf.md](docs/pdf.md).
+
 ## 4. Architecture and repository structure
 
 ```mermaid
@@ -187,7 +195,7 @@ flowchart LR
     DESKTOP[Tauri desktop and shared UI] --> IPC[Native IPC adapter]
     IPC --> NATIVE
     WEB[Static web and shared UI] --> WORKER[Web Worker]
-    DESKTOP -->|Cancelable image batches| WORKER
+    DESKTOP -->|Cancelable image and PDF operations| WORKER
     WORKER --> WASM[WASM kittray-core]
     CATALOG[catalog.json] --> CLI
     CATALOG --> DESKTOP
@@ -313,8 +321,8 @@ The static web archive includes a Python standard-library server and `start-web.
 ## 9. Verification
 
 - Native Rust tests run the shared vectors and check precision, format mapping, Markdown resource filtering, incremental digests, and QR round trips.
-- CLI tests run 159 shared vectors, binary pipes, streamed file processing, and overwrite protection.
-- Browser tests run the WASM vectors and all 98 operations across 48 tool pages.
+- CLI tests run 176 shared vectors, binary pipes, streamed file processing, and overwrite protection.
+- Browser tests run the WASM vectors and all 115 operations across 55 tool pages.
 - Browser coverage includes exports, image previews, responsive layout, offline refresh, legacy cache cleanup, and unexpected external requests.
 - Desktop verification covers launch, the renamed application and window title, native IPC, and JSON numeric precision. Earlier v0.1.0 verification also exercised native copy / save, file hashing, Markdown, and QR previews.
 - macOS signatures, archive contents, executable modes, checksums, and the packaged CLI are checked during local release verification.
@@ -338,7 +346,7 @@ No network-dependent tool should silently upload local input. If a future featur
 
 ## 11. Public project website
 
-The website is an independent Astro static application in `site/`, adapted from the MIT-licensed AstroWind template. It uses the existing kittray visual identity and actual application screenshots. Its pages include the homepage, the category directory, 48 tool guides, getting-started and platform documentation, downloads, changelog, privacy, and template credits.
+The website is an independent Astro static application in `site/`, adapted from the MIT-licensed AstroWind template. It uses the existing kittray visual identity and actual application screenshots. Its pages include the homepage, the category directory, 55 tool guides, getting-started and platform documentation, downloads, changelog, privacy, and template credits.
 
 The directory is keyed by the shared `catalog.json` tool IDs and operation counts, with localized names, descriptions, and parameter labels shared with the application. It links directly to the existing app's hash routes. Website pages do not load the app's React / WASM runtime, and the website does not register a service worker.
 

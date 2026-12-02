@@ -1,6 +1,6 @@
 # kittray
 
-A local-first developer and office toolbox built with Rust. Version 0.4.0 includes **10 categories, 48 tools, and 98 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
+A local-first developer and office toolbox built with Rust. Version 0.5.0 includes **11 categories, 55 tools, and 115 operations**, available as a standalone CLI, a static web application, and a macOS desktop application.
 
 The name combines **kit** and **tray**: everyday tools kept within reach.
 
@@ -8,7 +8,7 @@ The name combines **kit** and **tray**: everyday tools kept within reach.
 - [Open the online tools](https://kittray-app.khronosyn.workers.dev/)
 - [Download from GitHub Releases](https://github.com/syaning/kittray/releases/latest)
 
-- **Shared Rust core:** native execution for the CLI and most desktop tools; WebAssembly workers for browsers and cancelable desktop image batches.
+- **Shared Rust core:** native execution for the CLI and most desktop tools; WebAssembly workers for browsers and cancelable desktop image / PDF operations.
 - **Local processing:** no account, application backend, input uploads, or telemetry. The web app works offline after its application resources have been cached.
 - **Shared interface:** search, categories, favorites, recent tools, session drafts, examples, copy, export, themes, and responsive layouts.
 - **English and Chinese:** the website and graphical apps default to English and include a language selector. Tool IDs, option values, inputs, and functional Unicode samples remain unchanged.
@@ -26,11 +26,14 @@ The name combines **kit** and **tray**: everyday tools kept within reach.
 | Text processing       | Statistics, line operations, case conversion, whitespace, diff, regular expressions    |
 | Generators            | UUID, passwords, random data, placeholder text                                         |
 | Images and codes      | QR generation and reading, barcodes, image resizing, batch conversion / compression, multi-size ICO                     |
+| PDF                   | Merge, split, extract, delete, reorder, rotate, images, text, metadata, optimization, passwords |
 | Web and networking    | URL parsing and construction, JWT inspection, IP / CIDR, HTTP status codes, MIME types |
 | Conversion            | Number bases, storage sizes, physical units, colors, decimal expressions               |
 | Content and office    | Markdown, Markdown tables, Chinese typography, Chinese uppercase currency              |
 
 See [design.md](design.md) for the complete feature map and architecture. The executable interface is defined by `catalog.json`, `kittray list`, and `kittray describe <tool>`.
+
+PDF behavior, supported formats, password handling, limits, and examples are documented in [docs/pdf.md](docs/pdf.md).
 
 ## Quick start: CLI
 
@@ -49,6 +52,9 @@ printf '%s' 'hello' | ./kittray base64 encode
 ./kittray qr-read --input qr.png
 ./kittray image-convert --input a.png --input b.jpg --format webp --output images.zip
 ./kittray image-icon --input logo.png --set sizes=16,32,48,128,256 --output logo.ico
+./kittray pdf-pages merge --input a.pdf --input b.pdf --output merged.pdf
+./kittray pdf-images to-images --input document.pdf --set pages=1-3 --output pages.zip
+./kittray pdf-security encrypt --input document.pdf --new-password-file password.txt --output protected.pdf
 ./kittray calculator --text '0.1 + 0.2'
 ./kittray data-convert --text '{"name":"kittray"}' --set from=json --set to=yaml
 ```
@@ -120,20 +126,21 @@ pnpm preview               # Serve the production web build on port 4173.
 cargo test --workspace --locked
 cargo fmt --all --check
 pnpm exec tsc --noEmit
+python3 -m pip install -r tests/requirements-pdf.txt # Development-only PDF validation.
 python3 tests/cli.py        # Requires pnpm build:cli.
-pnpm test:web              # Requires pnpm preview and local Google Chrome.
+pnpm test:web              # Requires pnpm preview, local Google Chrome, and the PDF test dependencies.
 ```
 
 - `catalog.json` is the shared tool catalog; `scripts/catalog.py` generates it.
-- `tests/vectors.json` contains 159 shared semantic vectors. Regenerate it with `python3 scripts/test-vectors.py` after intentional catalog changes.
+- `tests/vectors.json` contains 176 shared semantic vectors. Regenerate it with `python3 scripts/test-vectors.py` after intentional catalog changes.
 - Rust tests cover all operations, invalid input, streaming digests, QR round trips, and format-conversion types.
 - CLI tests cover the shared vectors, binary pipes, streaming files, image batch archives, and overwrite protection.
-- Browser tests run the shared vectors and all 98 UI operations, and verify exports, responsive layout, offline use, image batches, cancellation, and legacy cache cleanup.
+- Browser tests run the shared vectors and all 115 UI operations, and verify exports, responsive layout, offline use, image batches, cancellation, and legacy cache cleanup.
 - Reports and screenshots are written to `artifacts/` and are excluded from source control.
 
 ## Project website
 
-The bilingual project website uses Astro with customized AstroWind components. It includes the product homepage, 46 tool detail pages, searchable categories, documentation, downloads, changelog, and privacy information. The existing React / WASM application is deployed separately.
+The bilingual project website uses Astro with customized AstroWind components. It includes the product homepage, 55 tool detail pages, searchable categories, documentation, downloads, changelog, and privacy information. The existing React / WASM application is deployed separately.
 
 ```sh
 pnpm dev:site              # Website development on port 4321.
@@ -161,7 +168,7 @@ The website and app use Cloudflare Workers Static Assets and the pinned `cf` CLI
 | `kittray-web-0.4.0.zip`                            | Static web app with a local launcher               |
 | `SHA256SUMS` / `release-manifest.json`             | File checksums and release metadata                |
 
-Version 0.4.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
+Version 0.5.0 has been compiled and run on Apple Silicon macOS. The app uses ad-hoc signing and has not been notarized with an Apple Developer ID. Windows and Linux have Tauri source entry points but have not been validated or packaged in this release.
 
 ## Behavior and limits
 

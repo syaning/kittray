@@ -12,17 +12,11 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { zip } from "fflate";
+import { saveBlob } from "../files";
 import type { Locale } from "../../../shared/i18n";
 import { translator } from "../../../shared/i18n/app";
 import { translateDiagnostic } from "../../../shared/i18n/diagnostics";
-import {
-  binaryBlob,
-  cancel,
-  desktop,
-  execute,
-  toBase64,
-  type Output,
-} from "../runtime";
+import { binaryBlob, cancel, execute, toBase64, type Output } from "../runtime";
 
 type Field = {
   id: string;
@@ -67,23 +61,6 @@ function outputName(name: string, extension: string, used: Set<string>) {
     result = `${stem}-converted-${i++}.${extension}`;
   used.add(result.toLowerCase());
   return result;
-}
-async function saveBlob(blob: Blob, name: string) {
-  if (desktop) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    await invoke("save_output", {
-      name,
-      text: "",
-      binary: toBase64(await blob.arrayBuffer()),
-    });
-  } else {
-    const url = URL.createObjectURL(blob),
-      link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
 }
 export function ImageWorkbench({
   locale,

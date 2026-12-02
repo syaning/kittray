@@ -3,6 +3,8 @@ from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 cat=json.loads(root.joinpath('catalog.json').read_text())
 cases=[]
+pdf=json.loads(root.joinpath('shared/fixtures/pdf.json').read_text())
+image=json.loads(root.joinpath('tests/fixtures/images.json').read_text())['transparentPng']
 for t in cat['tools']:
     opts={f['id']:f['default'] for f in t['options']}
     for o in t['operations']:
@@ -11,6 +13,14 @@ for t in cat['tools']:
         if t['id']=='cron':r['options']['start']='2026-11-28T12:00:00Z'
         if o['id']=='decode':r['input']={'base64':'SGVsbG8sIOS4lueVjA==','hex':'48 65 6c 6c 6f','unicode':'\\u4f60\\u597d','url-codec':'hello%20world','html-entity':'&lt;b&gt;hello&lt;/b&gt;'}.get(t['id'],r['input'])
         if t['id']=='lines' and o['id']=='split':r['input']='apple, banana, orange'
+        if t['category']=='pdf':
+            r['bytes']=pdf['document']
+            if t['id']=='pdf-pages' and o['id']=='merge':r['options']['files']=[{'bytes':pdf['document']},{'bytes':pdf['document']}]
+            if t['id']=='pdf-pages' and o['id']=='delete':r['options']['pages']='1'
+            if t['id']=='pdf-images' and o['id']=='to-pdf':r['bytes']=image
+            if t['id']=='pdf-security':
+                r['options']['newPassword']=pdf['password']
+                if o['id']=='decrypt':r['bytes']=pdf['encrypted'];r['options']['password']=pdf['password']
         cases.append(dict(name=f"{t['id']}/{o['id']}",request=r,ok=True))
 # Semantic assertions beyond merely executing all operations.
 def case(name,tool,input,op='',options=None,text=None,contains=None,ok=True):

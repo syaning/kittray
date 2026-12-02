@@ -58,7 +58,8 @@ import { useLocale } from "./i18n";
 import { useTheme } from "./preferences";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { ImageWorkbench } from "./components/ImageWorkbench";
-import { isBatchImageTool } from "./runtime";
+import { PdfWorkbench } from "./components/PdfWorkbench";
+import { isBatchImageTool, isPdfTool } from "./runtime";
 import { translateDiagnostic } from "../../shared/i18n/diagnostics";
 import packageInfo from "../../package.json";
 type Field = {
@@ -449,7 +450,7 @@ function App() {
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        if (tool && isBatchImageTool(tool.id)) return;
+        if (tool && (isBatchImageTool(tool.id) || isPdfTool(tool.id))) return;
         if (e.defaultPrevented || document.querySelector("#app-settings[open]"))
           return;
         e.preventDefault();
@@ -575,7 +576,7 @@ function App() {
           </div>
           <div className="nav-caption">
             {tx("app.categories")}
-            <span>10</span>
+            <span>{sourceCatalog.categories.length}</span>
           </div>
           {catalog.categories.map((c) => {
             const C = icons[c.icon];
@@ -876,7 +877,16 @@ function App() {
                 </button>
               ))}
             </div>
-            {isBatchImageTool(tool.id) ? (
+            {isPdfTool(tool.id) ? (
+              <PdfWorkbench
+                key={
+                  tool.id === "pdf-images" ? `${tool.id}:${operation}` : tool.id
+                }
+                locale={locale}
+                tool={tool}
+                operation={operation}
+              />
+            ) : isBatchImageTool(tool.id) ? (
               <ImageWorkbench key={tool.id} locale={locale} tool={tool} />
             ) : (
               <>

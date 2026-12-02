@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 categories=[('datetime','日期与时间','Clock','时间、时区与日历'),('data','数据格式','Braces','结构化数据，清晰有序'),('encoding','编码与转义','Binary','文本与字节的不同表达'),('checksum','摘要与校验','ShieldCheck','计算、比对与确认'),('text','文本处理','Text','整理每一段文字'),('generator','生成器','Sparkles','创造所需的标识与内容'),('image','图像与二维码','ScanLine','在像素与信息之间'),('web','Web 与网络','Globe','解析网络世界的结构'),('converter','换算工具','ArrowLeftRight','把数值换一种方式表达'),('office','内容与办公','FileText','让内容更易阅读与分享')]
+categories.insert(7,('pdf','PDF','FileText','Local document and page tools'))
 tools=[]
 def sel(k,label,choices,default=None,ops=None):
     choices=[{'value':a,'label':b} if isinstance((a,b),tuple) else None for a,b in [x if isinstance(x,tuple) else (x,x) for x in choices]]
@@ -56,6 +57,17 @@ image_options=[fmt(),num('quality','JPEG 质量',85),sel('compression','PNG 压�
 tool('image','image-convert','图片格式转换','批量转换 PNG、JPEG、WebP、BMP，处理透明度、方向与色彩。',[('convert','格式转换')],options=image_options,kind='image',keywords='image photo batch png jpg jpeg webp bmp gif ico 图片 批量')
 tool('image','image-compress','图片压缩','按格式调整压缩设置，预览体积变化并批量导出。',[('compress','压缩')],options=image_options,kind='image',keywords='image compression optimize batch 图片压缩')
 tool('image','image-icon','图标生成','生成多尺寸 ICO，保留比例、透明留白或居中裁剪。',[('generate','生成 ICO')],options=[field('sizes','图标尺寸（逗号分隔）','16,32,48,64,128,256'),sel('fit','适配方式',[('contain','等比留白'),('cover','居中裁剪')]),flag('transparent','透明背景',True),field('background','背景色','#ffffff'),sel('animation','动画处理',[('reject','检测到动画时报错'),('first','明确提取首帧')])],kind='image',keywords='ico favicon icon 图标')
+
+pdf_password=field('password','Current PDF password','','password')
+pdf_pages=field('pages','Pages (1-3,5 or all)','all')
+tool('pdf','pdf-pages','PDF pages','Merge, split, extract, delete, reorder, reverse, and rotate PDF pages.',[('merge','Merge'),('split','Split'),('extract','Extract'),('delete','Delete pages'),('reorder','Reorder'),('reverse','Reverse'),('rotate','Rotate')],options=[pdf_password,{**pdf_pages,'whenOps':['split','extract','delete','reorder','rotate']},num('chunkSize','Pages per part',1,['split']),sel('angle','Clockwise rotation',['90','180','270'],ops=['rotate'])],kind='pdf',keywords='pdf merge split extract rotate 合并 拆分 旋转')
+tool('pdf','pdf-images','PDF and images','Create a PDF from images, or render PDF pages as PNG or JPEG.',[('to-pdf','Images to PDF'),('to-images','PDF to images')],options=[{**pdf_password,'whenOps':['to-images']},{**pdf_pages,'whenOps':['to-images']},sel('paper','Page size',[('a4','A4'),('letter','US Letter'),('image','Match image')],ops=['to-pdf']),num('margin','Margin (points)',24,['to-pdf']),num('dpi','Resolution (DPI)',96),sel('format','Image format',['png','jpeg'],ops=['to-images']),num('quality','JPEG quality',90,['to-images']),sel('animation','Animated images',[('reject','Reject animation'),('first','Extract first frame')],ops=['to-pdf'])],kind='pdf',keywords='pdf images png jpeg 图片 PDF')
+tool('pdf','pdf-text','PDF text','Extract the existing text layer from selected PDF pages.',[('extract','Extract text')],options=[pdf_password,pdf_pages],kind='pdf',keywords='pdf text extract 文本 提取')
+tool('pdf','pdf-info','PDF information','Inspect page count, version, metadata, page boxes, and rotation.',[('inspect','Inspect')],options=[pdf_password],kind='pdf',keywords='pdf info metadata 信息 页数')
+tool('pdf','pdf-metadata','PDF metadata','Inspect, replace, or clear document information and XMP metadata.',[('inspect','Inspect'),('edit','Edit'),('clear','Clear')],options=[pdf_password,field('title','Title','kittray',ops=['edit']),field('author','Author','',ops=['edit']),field('subject','Subject','',ops=['edit']),field('keywords','Keywords','',ops=['edit'])],kind='pdf',keywords='pdf metadata title author 元数据')
+tool('pdf','pdf-compress','PDF optimization','Remove unreachable objects and compress streams without rasterizing pages.',[('optimize','Optimize')],options=[pdf_password],kind='pdf',keywords='pdf compress optimize 压缩 优化')
+tool('pdf','pdf-security','PDF passwords','Add AES-256 password protection or decrypt a PDF using its password.',[('encrypt','Encrypt'),('decrypt','Decrypt')],options=[pdf_password,field('newPassword','New opening password','','password',['encrypt']),field('ownerPassword','Owner password (optional)','','password',['encrypt'])],kind='pdf',keywords='pdf password encrypt decrypt 加密 解密 密码')
+
 tool('web','url','URL 解析与构建','查看结构，编辑并保留重复查询参数。',[('parse','结构解析'),('query','Query 编辑'),('build','构建 URL')],'https://example.com:8443/docs?q=hello&tag=rust&tag=wasm#start',[field('scheme','协议（空为保留）','',ops=['build']),field('host','主机（空为保留）','',ops=['build']),field('port','端口（空为保留）','',ops=['build']),field('path','路径（空为保留）','',ops=['build']),field('fragment','Fragment（空为保留）','',ops=['build'])],secondary='[["q","hello"],["tag","rust"],["tag","wasm"]]')
 tool('web','jwt','JWT 查看','仅解码查看内容，不验证签名。',[('inspect','查看')],'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiVG9vbGtpdHMiLCJpYXQiOjE3MDAwMDAwMDB9.demo')
 tool('web','ip','IP 与 CIDR','查看网段范围、地址数量与数值表示。',[('inspect','解析')],'192.168.1.10/24',keywords='ipv4 ipv6 subnet cidr 掩码')
@@ -71,6 +83,6 @@ tool('office','markdown','Markdown 工具','编辑与安全预览，支持表格
 tool('office','table','表格排版','粘贴表格数据，输出 Markdown 表格。',[('format','排版')],'名称\t语言\t平台\nkittray\tRust\tCLI / Web / Desktop',[sel('delimiter','输入分隔符',[('tab','Tab'),',',';']),flag('headers','首行为表头',True),sel('align','对齐方式',[('left','左对齐'),('center','居中'),('right','右对齐')])])
 tool('office','chinese','中文排版','预览全半角、间距与标点的修改。',[('spacing','中英文间距'),('halfwidth','全角转半角'),('fullwidth','半角转全角'),('punctuation','中文标点')],'使用Rust构建kittray,让工作更简单!')
 tool('office','money','数字金额大写','精确转换人民币大写金额，明确舍入规则。',[('convert','转换')],'1234567.89',[sel('rounding','超过两位小数时',[('exact','报错，不舍入'),('half-up','四舍五入')])])
-assert len(tools)==48
+assert len(tools)==55
 ROOT.joinpath('catalog.json').write_text(json.dumps({'categories':[dict(id=a,name=b,icon=c,description=d) for a,b,c,d in categories],'tools':tools},ensure_ascii=False,indent=2)+'\n')
 print('Catalog:',len(categories),'categories,',len(tools),'tools,',sum(len(t['operations']) for t in tools),'operations')

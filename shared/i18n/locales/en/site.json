@@ -1,6 +1,6 @@
 {
   "site.meta.title": "kittray · Everyday tools, within reach",
-  "site.meta.description": "48 local-first tools for development and everyday work. Format JSON, encode Base64, calculate hashes, and create QR codes. Available on web, CLI, and macOS.",
+  "site.meta.description": "55 local-first tools for development and everyday work. Format JSON, encode Base64, calculate hashes, and create QR codes. Available on web, CLI, and macOS.",
   "site.nav.skip": "Skip to content",
   "site.nav.home": "kittray home",
   "site.nav.main": "Main navigation",
@@ -98,7 +98,7 @@
   "site.home.ctaIntro": "Pick a tool. Clear a task. Keep going.",
   "site.home.ctaButton": "Open your workbench",
   "site.tools.title": "All tools",
-  "site.tools.description": "Explore 48 local-first developer and office tools in 10 categories. Find JSON formatting, Base64, hashes, QR codes, timestamps, and more.",
+  "site.tools.description": "Explore 55 local-first developer and office tools in 11 categories. Find JSON formatting, Base64, hashes, QR codes, timestamps, and more.",
   "site.tools.tagline": "The toolkit",
   "site.tools.heading": "Little tasks, handled.",
   "site.tools.intro": "{tools} tools. {operations} operations. Browse a category, find a familiar name, or discover something useful.",

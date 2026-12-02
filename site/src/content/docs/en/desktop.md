@@ -30,3 +30,7 @@ Tauri hosts the shared interface and calls the native Rust core through IPC. Cli
 The desktop app is not required to use the independent CLI or web application.
 
 Image conversion, compression, and icon batches use the bundled Rust WASM worker so active encoding can be canceled. The shared interface supports previews and ZIP export; native save dialogs write the selected result. No image data is uploaded.
+
+## PDF tools
+
+PDF computations run in the bundled WASM worker for cancellation, while system save dialogs export PDF, image, text, and ZIP results. The standalone CLI uses the same PDF engines natively. No separate PDF renderer installation is required.

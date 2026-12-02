@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag matching package.json, for example v0.4.0
+        description: Release tag matching package.json, for example v0.5.0
         required: true
-        default: v0.4.0
+        default: v0.5.0
 
 permissions:
   contents: read
@@ -31,6 +31,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install -r tests/requirements-pdf.txt
       - run: npm install --global pnpm@12.23.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:i18n
